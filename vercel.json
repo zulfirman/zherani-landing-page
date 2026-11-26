@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/app/:path*",
+      "destination": "https://app.zherani.my.id/app/:path*",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)?service-worker.js",
