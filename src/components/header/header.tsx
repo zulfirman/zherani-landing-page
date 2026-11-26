@@ -1,5 +1,6 @@
 import { component$ } from "@builder.io/qwik";
 import { GooglePlayIcon } from "../icons/icons";
+import ImgLogo from "../../media/imgs/logo.webp?jsx";
 
 export const Header = component$(() => {
   return (
@@ -7,14 +8,10 @@ export const Header = component$(() => {
       <div class="navbar mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div class="navbar-start">
           <a href="/" class="flex items-center gap-2.5">
-            <img
-              src="/imgs/logo.webp"
+            <ImgLogo
               alt="Zherani"
               class="h-9 w-auto sm:h-10"
-              width={40}
-              height={40}
               loading="eager"
-              decoding="async"
               fetchPriority="high"
             />
             <span class="text-lg font-bold sm:text-xl">Zherani</span>

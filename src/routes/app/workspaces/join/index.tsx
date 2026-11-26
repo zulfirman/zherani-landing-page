@@ -5,6 +5,7 @@ import {
   useLocation,
   Link,
 } from "@builder.io/qwik-city";
+import ImgLogo from "../../../../media/imgs/logo.webp?jsx";
 
 interface WorkspaceInfo {
   workspaceName?: string;
@@ -56,8 +57,7 @@ export default component$(() => {
     <main class="mx-auto flex min-h-screen max-w-xl items-center px-4 py-10 pb-20">
       <section class="w-full rounded-2xl bg-white p-6 shadow-lg sm:p-8">
         <Link href="/" class="flex items-center gap-3">
-          <img
-            src="/imgs/logo.webp"
+          <ImgLogo
             alt="Zherani logo"
             class="h-10 w-10 rounded-lg object-cover"
           />
