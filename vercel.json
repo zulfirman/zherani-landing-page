@@ -1,8 +1,8 @@
 {
   "redirects": [
     {
-      "source": "/app/:path*",
-      "destination": "https://app.zherani.my.id/app/:path*",
+      "source": "/app/:path((?!workspaces/join).*)",
+      "destination": "https://app.zherani.my.id/app/:path",
       "permanent": false
     }
   ],
