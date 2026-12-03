@@ -45,9 +45,12 @@ export default component$(() => {
 
   const token = location.url.searchParams.get("token");
   const isExpired = workspace.value?.error === "EXPIRED";
+  const isMissingToken = !token;
+  const workspaceName = workspace.value?.workspaceName;
+  const ownerName = workspace.value?.workspaceOwnerName;
 
   const openAppUrl = token
-    ? 'zherani://'+`app/workspaces/join/?token=${encodeURIComponent(token)}`
+    ? "zherani://" + `app/workspaces/join/?token=${encodeURIComponent(token)}`
     : "https://zherani.my.id/app/workspaces/join/";
   const webAppUrl = token
     ? `https://app.zherani.my.id/app/workspaces/join/?token=${encodeURIComponent(token)}`
@@ -62,13 +65,15 @@ export default component$(() => {
             class="h-10 w-10 rounded-lg object-cover"
           />
           <div>
-            <p class="text-sm text-gray-500">Workspace Invitation</p>
+            <p class="text-sm text-gray-500">You're invited</p>
             <h1 class="text-xl font-bold sm:text-2xl">
               {isExpired
-                ? "Invitation Expired"
-                : workspace.value?.workspaceName
-                  ? `Join ${workspace.value.workspaceName}`
-                  : "Join on Zherani"}
+                ? "This invite link has expired"
+                : isMissingToken
+                  ? "Invite link incomplete"
+                  : workspaceName
+                    ? `Join ${workspaceName} on Zherani`
+                    : "Join a shared workspace"}
             </h1>
           </div>
         </Link>
@@ -89,29 +94,61 @@ export default component$(() => {
                   d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <span>This invitation link is invalid or has expired.</span>
+              <span>
+                This link is no longer valid. Ask the person who invited you to
+                send you a new invite link.
+              </span>
+            </div>
+          ) : isMissingToken ? (
+            <div class="alert alert-warning shadow-sm">
+              <span>
+                This link is missing its invite code. Ask the person who invited
+                you to send the full link again.
+              </span>
             </div>
           ) : (
-            <p class="text-gray-700">
-              Open this invite with the Zherani app to join the shared workspace
-              and collaborate on expense tracking and budgets.
-            </p>
+            <>
+              <p class="text-gray-700">
+                {ownerName && workspaceName ? (
+                  <>
+                    <span class="font-semibold">{ownerName}</span> invited you
+                    to track expenses and budgets together in{" "}
+                    <span class="font-semibold">{workspaceName}</span>.
+                  </>
+                ) : (
+                  "You've been invited to track expenses and budgets together in a shared workspace."
+                )}
+              </p>
+
+              <div class="mt-5">
+                <h2 class="text-sm font-semibold text-gray-900">How to join</h2>
+                <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-gray-700">
+                  <li>
+                    <span class="font-semibold">Have the app?</span> Tap{" "}
+                    <span class="font-semibold">Open in Zherani</span>.
+                  </li>
+                  <li>
+                    <span class="font-semibold">New to Zherani?</span> Install
+                    it from Google Play, then come back and tap this link again.
+                  </li>
+                  <li>
+                    <span class="font-semibold">On a computer or iPhone?</span>{" "}
+                    Use <span class="font-semibold">Continue in browser</span>.
+                  </li>
+                </ol>
+              </div>
+            </>
           )}
         </div>
 
-        {!isExpired && workspace.value?.workspaceOwnerName && (
-          <p class="mt-2 text-sm text-gray-500">
-            Invited by{" "}
-            <span class="font-semibold">
-              {workspace.value.workspaceOwnerName}
-            </span>
-          </p>
-        )}
-
         <div class="mt-6 space-y-3">
           {/* Open App */}
-          {!isExpired && (
-            <a href={openAppUrl} class="btn btn-primary w-full" id="open-in-app">
+          {!isExpired && !isMissingToken && (
+            <a
+              href={openAppUrl}
+              class="btn btn-primary w-full"
+              id="open-in-app"
+            >
               {/* Phone Icon */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -130,12 +167,12 @@ export default component$(() => {
                 />
                 <circle cx="12" cy="18" r="1.2" fill="currentColor" />
               </svg>
-              <span>Open in Zherani App</span>
+              <span>Open in Zherani</span>
             </a>
           )}
 
           {/* Back to Home if expired */}
-          {isExpired && (
+          {(isExpired || isMissingToken) && (
             <Link href="/" class="btn btn-primary w-full">
               Go to Homepage
             </Link>
@@ -157,11 +194,11 @@ export default component$(() => {
             >
               <path d="M3 2l13.5 10L3 22V2zm15.5 9.5l3-2L6 2l12.5 9.5zm0 1L6 22l15.5-7.5-3-2z" />
             </svg>
-            <span>Install on Android</span>
+            <span>Get it on Google Play</span>
           </a>
 
           {/* Web Version */}
-          {!isExpired && (
+          {!isExpired && !isMissingToken && (
             <a
               href={webAppUrl}
               class="btn btn-ghost w-full border-gray-300"
@@ -181,7 +218,7 @@ export default component$(() => {
                   stroke-width="2"
                 />
               </svg>
-              <span>Use Web Version</span>
+              <span>Continue in browser</span>
             </a>
           )}
         </div>
@@ -200,7 +237,8 @@ export const head: DocumentHead = ({ resolveValue }) => {
       meta: [
         {
           name: "description",
-          content: "This Zherani workspace invitation link has expired or is invalid.",
+          content:
+            "This Zherani workspace invitation link has expired or is invalid.",
         },
         {
           property: "og:title",
@@ -208,7 +246,8 @@ export const head: DocumentHead = ({ resolveValue }) => {
         },
         {
           property: "og:description",
-          content: "This Zherani workspace invitation link has expired or is invalid.",
+          content:
+            "This Zherani workspace invitation link has expired or is invalid.",
         },
         {
           property: "og:image",
