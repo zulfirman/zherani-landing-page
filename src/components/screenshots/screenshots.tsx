@@ -3,20 +3,20 @@ import { PhoneShot } from "../phone-shot/phone-shot";
 
 const SHOTS = [
   {
-    src: "/imgs/screenshots/gallery-01.webp",
-    alt: "Zherani calendar view",
+    src: "/imgs/screenshots/balances.webp",
+    alt: "All account balances in one place, with the grand total on top",
   },
   {
-    src: "/imgs/screenshots/gallery-02.webp",
-    alt: "Zherani account balance details",
+    src: "/imgs/screenshots/account-history.webp",
+    alt: "An account ledger with the running balance after every transaction",
   },
   {
-    src: "/imgs/screenshots/gallery-03.webp",
-    alt: "Zherani recurring entries",
+    src: "/imgs/screenshots/search.webp",
+    alt: "Searching transactions by category, member and date range",
   },
   {
-    src: "/imgs/screenshots/gallery-04.webp",
-    alt: "Zherani profile screen",
+    src: "/imgs/screenshots/recurring.webp",
+    alt: "Recurring bills that are recorded automatically on schedule",
   },
 ] as const;
 
@@ -28,9 +28,8 @@ export const Screenshots = component$(() => {
           <h2 class="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             See Zherani in action
           </h2>
-          <p class="mt-4 text-lg text-base-content/70">
-            Browse shared workspaces, budgets, accounts, and reports — a clean,
-            modern interface that’s easy to use every day.
+          <p class="text-base-content/70 mt-4 text-lg">
+            Account balances, ledgers, search and bills that log themselves.
           </p>
         </div>
 

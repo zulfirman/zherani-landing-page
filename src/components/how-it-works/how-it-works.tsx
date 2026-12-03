@@ -3,21 +3,21 @@ import { component$ } from "@builder.io/qwik";
 const STEPS = [
   {
     step: "01",
-    title: "Track expenses & income",
+    title: "Create a workspace",
     description:
-      "Fast entry with customizable categories and multiple accounts — cash, bank, e-wallets, and more.",
+      "Set one up for your household, a trip, or your business, each with its own accounts, categories and currency.",
   },
   {
     step: "02",
-    title: "Share a workspace",
+    title: "Invite your people",
     description:
-      "Invite family, partners, roommates, or friends. Collaborate in real time and see who spent what and when.",
+      "Invite your partner, family or roommates by email or link. Everyone sees the same expenses, with who added each one and when.",
   },
   {
     step: "03",
-    title: "Stay within budget",
+    title: "Track and stay on budget",
     description:
-      "Use smart budgets with alerts so you stay aware of your spending limits before recording new expenses.",
+      "Log expenses in seconds and set a monthly limit for each category. If a new expense would push a category over, Zherani asks you to confirm before saving it.",
   },
 ] as const;
 
@@ -27,24 +27,23 @@ export const HowItWorks = component$(() => {
       <div class="mx-auto max-w-screen-xl px-4 py-20 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-2xl text-center">
           <h2 class="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            Manage money together — simply
+            Up and running in three steps
           </h2>
-          <p class="mt-4 text-lg text-base-content/70">
-            Whether you’re on your own or sharing expenses with others, Zherani
-            helps you stay organized and in control.
+          <p class="text-base-content/70 mt-4 text-lg">
+            Use it on your own, or bring in the people you share money with.
           </p>
         </div>
 
         <ol class="mt-16 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
           {STEPS.map((item) => (
             <li key={item.step} class="relative text-center md:text-left">
-              <span class="text-sm font-bold tracking-wider text-primary">
+              <span class="text-primary text-sm font-bold tracking-wider">
                 Step {item.step}
               </span>
               <h3 class="mt-3 text-xl font-semibold sm:text-2xl">
                 {item.title}
               </h3>
-              <p class="mt-3 text-base text-base-content/70">
+              <p class="text-base-content/70 mt-3 text-base">
                 {item.description}
               </p>
             </li>

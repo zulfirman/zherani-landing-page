@@ -4,7 +4,7 @@ import ImgLogo from "../../media/imgs/logo.webp?jsx";
 
 export const Header = component$(() => {
   return (
-    <header class="sticky top-0 z-50 border-b border-base-300/60 bg-base-100/90 backdrop-blur-md">
+    <header class="border-base-300/60 bg-base-100/90 sticky top-0 z-50 border-b backdrop-blur-md">
       <div class="navbar mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div class="navbar-start">
           <a href="/" class="flex items-center gap-2.5">
@@ -51,7 +51,9 @@ export const Header = component$(() => {
             class="btn btn-primary btn-sm sm:btn-md gap-2"
           >
             <GooglePlayIcon />
-            <span>Get the app</span>
+            <span>
+              <span class="hidden sm:inline">Get it on </span>Google Play
+            </span>
           </a>
         </div>
       </div>

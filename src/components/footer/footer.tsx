@@ -2,31 +2,31 @@ import { component$ } from "@builder.io/qwik";
 import { GlobeIcon, GooglePlayIcon } from "../icons/icons";
 
 const FOOTER_BADGES = [
-    {
-        href: "https://fazier.com/launches/zherani.my.id",
-        src: "https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&theme=neutral",
-        alt: "Fazier badge",
-    },
-    {
-        href: "https://www.uneed.best/tool/zherani",
-        src: "/imgs/uneed-logo.webp",
-        alt: "Uneed Embed Badge",
-    },
-    {
-        href: "https://www.launchpact.io/p/zherani",
-        src: "https://www.launchpact.io/badge/zherani.png",
-        alt: "Listed on LaunchPact",
-    },
-    {
-        href: "https://www.producthunt.com/products/zherani-shared-money-manager/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-zherani&#0045;shared&#0045;money&#0045;manager",
-        src: "https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1260438&theme=light",
-        alt: "Zherani&#0058;&#0032;Shared&#0032;Money&#0032;Manager - Managing&#0032;money&#0032;together&#0032;made&#0032;simple | Product Hunt",
-    },
+  {
+    href: "https://fazier.com/launches/zherani.my.id",
+    src: "https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&theme=neutral",
+    alt: "Fazier badge",
+  },
+  {
+    href: "https://www.uneed.best/tool/zherani",
+    src: "/imgs/uneed-logo.webp",
+    alt: "Uneed Embed Badge",
+  },
+  {
+    href: "https://www.launchpact.io/p/zherani",
+    src: "https://www.launchpact.io/badge/zherani.png",
+    alt: "Listed on LaunchPact",
+  },
+  {
+    href: "https://www.producthunt.com/products/zherani-shared-money-manager/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-zherani-shared-money-manager",
+    src: "https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1260438&theme=light",
+    alt: "Zherani: Shared Money Manager - Managing money together made simple | Product Hunt",
+  },
 ] as const;
 
 export const Footer = component$(() => {
   return (
-    <footer class="footer footer-horizontal footer-center bg-base-200 p-10 text-base-content">
+    <footer class="footer footer-horizontal footer-center bg-base-200 text-base-content p-10">
       <nav class="grid grid-flow-col gap-4">
         <a href="#hero" class="link link-hover">
           Home
@@ -53,10 +53,7 @@ export const Footer = component$(() => {
           class="btn btn-primary btn-sm gap-2"
         >
           <GooglePlayIcon />
-          <span>Play Store</span>
-        </a>
-        <a href="#" class="hidden" aria-hidden="true" tabIndex={-1}>
-          <span>App Store</span>
+          <span>Get it on Google Play</span>
         </a>
         <a
           href="https://app.zherani.my.id"
@@ -65,7 +62,7 @@ export const Footer = component$(() => {
           class="btn btn-outline btn-sm gap-2"
         >
           <GlobeIcon />
-          <span>Browser</span>
+          <span>Open in browser</span>
         </a>
       </nav>
 
@@ -92,7 +89,7 @@ export const Footer = component$(() => {
       </nav>
 
       <aside>
-        <p class="text-sm text-base-content/70">
+        <p class="text-base-content/70 text-sm">
           © Copyright {new Date().getFullYear()} Zherani. All Rights Reserved.
         </p>
       </aside>

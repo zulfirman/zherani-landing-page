@@ -33,14 +33,14 @@ export const RouterHead = component$(() => {
           "@type": "SoftwareApplication",
           name: "Zherani",
           applicationCategory: "FinanceApplication",
-          operatingSystem: "Android, iOS",
+          operatingSystem: "Android, Web",
           offers: {
             "@type": "Offer",
             price: "0",
             priceCurrency: "USD",
           },
           description:
-            "Zherani is a shared money manager built for individuals, couples, families, roommates, and friends who want complete control and seamless collaboration.",
+            "Zherani is a shared money manager. Share a budget with your partner, family or roommates, see every expense as it's added, and get a warning before you overspend.",
         })}
       />
 

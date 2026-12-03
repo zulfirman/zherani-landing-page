@@ -1,86 +1,97 @@
 import { component$ } from "@builder.io/qwik";
-import { PhoneShot } from "../phone-shot/phone-shot";
+import { PhoneFrame } from "../phone-frame/phone-frame";
 
 const FEATURE_BLOCKS = [
   {
-    title: "Collaborate in real time",
+    title: "Invite your people",
     description:
-      "Invite family members, partners, or friends to join your workspaces and manage finances together — so everyone works from the same up-to-date data.",
+      "Share a workspace with your partner, family or roommates. Everyone works from the same accounts, categories and budgets, so nobody has to send screenshots or ask who paid.",
     points: [
-      "Share workspaces with your family, partner, or friends",
-      "Track expenses collaboratively in real time",
-      "See who spent what and when",
-      "Stay aligned on budgets and financial goals",
-      "Perfect for couples, families, roommates, and friends",
+      "Invite by email or with a link",
+      "See everyone in the member list",
+      "The workspace owner controls who can join",
     ],
-    src: "/imgs/screenshots/feature-collaborate.webp",
-    alt: "Zherani shared workspace collaboration",
+    src: "/imgs/screens/share.webp",
+    alt: "Sharing a Zherani workspace by email or link",
   },
   {
-    title: "One app, multiple financial worlds",
+    title: "See who changed what",
     description:
-      "With Zherani’s multi-workspace system, you can effortlessly separate and organize different areas of your life — no more messy spreadsheets or confusing chats.",
+      "Every change in a workspace is logged with who made it and when. No more guessing who bought what or who edited the rent.",
     points: [
-      "Personal expenses",
-      "Family shared budget",
-      "Business or freelance cash flow",
-      "Each workspace with its own accounts and categories",
+      "A full activity log for each workspace",
+      "Filter the log by member",
+      "Every transaction shows who created it",
     ],
-    src: "/imgs/screenshots/feature-workspaces.webp",
-    alt: "Zherani multi-workspace overview",
+    src: "/imgs/screens/activity.webp",
+    alt: "Zherani activity log showing expenses added by each member",
   },
   {
-    title: "Stay within budget before you spend",
+    title: "Keep personal and business money apart",
     description:
-      "Most expense trackers only show what you’ve already spent. Zherani helps you stay aware of your budget before recording new expenses — with smart budgets and clear progress.",
+      "Give each part of your life its own workspace, with its own accounts, categories and members, so household spending never mixes with business income.",
     points: [
-      "Smart budgets with alerts",
-      "Budget tracking to stay within spending limits",
-      "Customizable categories that fit your habits",
-      "Recurring transactions and bills",
+      "Separate workspaces for home, business or a trip",
+      "Each with its own accounts and categories",
+      "Switch between workspaces in a tap",
     ],
-    src: "/imgs/screenshots/feature-budgets.webp",
-    alt: "Zherani budget tracking screen",
+    src: "/imgs/screens/workspaces.webp",
+    alt: "Switching between the Mitchell Household and Business workspaces",
   },
   {
-    title: "Beautiful reports and insights",
+    title: "Set budgets, stay on track",
     description:
-      "Understand where your money goes with clear reports and insights across all your accounts — so you keep better visibility and control without unnecessary complexity.",
+      "Set a monthly limit for each category and watch the progress as the month goes. If a new expense would push a category over its limit, Zherani warns you and asks you to confirm before saving it.",
     points: [
-      "Fast expense and income entry",
-      "Multi-account management (cash, bank, e-wallets)",
-      "Calendar views and monthly totals",
-      "Beautiful reports and insights",
+      "Monthly limits per category",
+      "Live progress, with how much is left or over",
+      "An overspend warning before you save",
     ],
-    src: "/imgs/screenshots/feature-reports.webp",
-    alt: "Zherani reports and insights",
+    src: "/imgs/screens/budget.webp",
+    alt: "Zherani monthly budget planning with progress per category",
+  },
+  {
+    title: "Know where it went",
+    description:
+      "Monthly insights sum up what came in, what went out and how much you saved, then break your spending down by category.",
+    points: [
+      "Breakdown by category",
+      "Spending trends compared with last month",
+      "Budget vs. actual for each category",
+    ],
+    src: "/imgs/screens/insights.webp",
+    alt: "Zherani monthly insights with income, expenses and savings rate",
   },
 ] as const;
 
 const SMART_FEATURES = [
   {
-    title: "Fast expense & income entry",
-    description: "Record daily transactions in seconds.",
+    title: "Log it in seconds",
+    description:
+      "Record expenses and income with categories and quick amounts.",
   },
   {
-    title: "Multi-account management",
-    description: "Organize cash, bank accounts, e-wallets, and more.",
+    title: "Every transaction, one calendar",
+    description: "Review each month day by day, with daily totals.",
   },
   {
-    title: "Smart budgets with alerts",
-    description: "Stay within limits before you overspend.",
+    title: "All balances in one place",
+    description:
+      "Every account side by side, with a running balance and transfers between accounts.",
   },
   {
-    title: "Recurring transactions & bills",
-    description: "Never lose track of repeating payments.",
+    title: "Find any transaction",
+    description: "Filter by category, account, member and date.",
   },
   {
-    title: "Shared workspaces",
-    description: "Manage money together with people you trust.",
+    title: "Bills that log themselves",
+    description:
+      "Salary, rent and subscriptions recorded on schedule (Premium).",
   },
   {
-    title: "Customizable categories",
-    description: "Fit categories to your personal spending habits.",
+    title: "Any currency, any device",
+    description:
+      "Every world currency, on Android or in any browser, iPhone included.",
   },
 ] as const;
 
@@ -90,13 +101,12 @@ export const Features = component$(() => {
       <div class="mx-auto max-w-screen-xl px-4 py-20 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-3xl text-center">
           <h2 class="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            Smart features that make tracking easy
+            Built for money you share
           </h2>
-          <p class="mt-4 text-lg text-base-content/70">
-            Zherani is built for individuals, couples, families, roommates, and
-            friends who want complete control and seamless collaboration —
-            simple, practical features people actually need to manage money
-            together.
+          <p class="text-base-content/70 mt-4 text-lg">
+            Most budgeting apps assume one person, one wallet. Zherani is made
+            for households, couples and groups, and works just as well when it's
+            only you.
           </p>
         </div>
 
@@ -112,20 +122,20 @@ export const Features = component$(() => {
                 ]}
               >
                 <div class="flex shrink-0 justify-center">
-                  <PhoneShot src={feature.src} alt={feature.alt} />
+                  <PhoneFrame src={feature.src} alt={feature.alt} />
                 </div>
                 <div class="max-w-xl text-center lg:text-left">
                   <h3 class="text-2xl font-bold sm:text-3xl">
                     {feature.title}
                   </h3>
-                  <p class="mt-4 text-lg text-base-content/70">
+                  <p class="text-base-content/70 mt-4 text-lg">
                     {feature.description}
                   </p>
                   <ul class="mt-6 space-y-3 text-left">
                     {feature.points.map((point) => (
-                      <li key={point} class="flex gap-3 text-base-content/80">
+                      <li key={point} class="text-base-content/80 flex gap-3">
                         <span
-                          class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                          class="bg-primary mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
                           aria-hidden="true"
                         ></span>
                         <span>{point}</span>
@@ -140,19 +150,15 @@ export const Features = component$(() => {
 
         <div class="mt-24">
           <h3 class="text-center text-2xl font-bold sm:text-3xl">
-            Everything you need — nothing you don’t
+            Plus everything you need day to day
           </h3>
-          <p class="mx-auto mt-3 max-w-2xl text-center text-base-content/70">
-            Shared workspaces, budget tracking, multiple accounts, and
-            customizable categories in an intuitive interface.
-          </p>
           <ul class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {SMART_FEATURES.map((item) => (
               <li key={item.title}>
-                <h4 class="text-lg font-semibold text-base-content">
+                <h4 class="text-base-content text-lg font-semibold">
                   {item.title}
                 </h4>
-                <p class="mt-2 text-base-content/70">{item.description}</p>
+                <p class="text-base-content/70 mt-2">{item.description}</p>
               </li>
             ))}
           </ul>

@@ -2,14 +2,17 @@ import { component$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Header } from "../components/header/header";
 import { Hero } from "../components/hero/hero";
-import { Stats } from "../components/stats/stats";
 import { HowItWorks } from "../components/how-it-works/how-it-works";
 import { Features } from "../components/features/features";
 import { Screenshots } from "../components/screenshots/screenshots";
+import { UseCases } from "../components/use-cases/use-cases";
 import { FAQ } from "../components/faq/faq";
 import { Testimonials } from "../components/testimonials/testimonials";
 import { DownloadCta } from "../components/download-cta/download-cta";
 import { Footer } from "../components/footer/footer";
+
+const DESCRIPTION =
+  "Zherani is a shared money manager. Share a budget with your partner, family or roommates, see every expense as it's added, and get a warning before you overspend. Free on Android and the web.";
 
 export default component$(() => {
   return (
@@ -17,12 +20,13 @@ export default component$(() => {
       <Header />
       <main>
         <Hero />
-        <Stats />
+        {/* Stats hidden until real Play Store numbers are available: <Stats /> */}
         <HowItWorks />
         <Features />
         <Screenshots />
-        <FAQ />
+        <UseCases />
         <Testimonials />
+        <FAQ />
         <DownloadCta />
       </main>
       <Footer />
@@ -35,13 +39,12 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content:
-        "Zherani is a shared money manager for individuals, couples, families, roommates, and friends. Collaborate in real time, stay within budget before you spend, and organize personal, family, and business money.",
+      content: DESCRIPTION,
     },
     {
       name: "keywords",
       content:
-        "shared money manager, expense tracker, family budget, couples budget, roommate expenses, workspace sharing, budget planner",
+        "shared money manager, shared budget app, expense tracker, family budget, couples budget, roommate expenses, multi-currency expense tracker, budget planner",
     },
     {
       name: "robots",
@@ -57,8 +60,7 @@ export const head: DocumentHead = {
     },
     {
       property: "og:description",
-      content:
-        "Complete control and seamless collaboration — share workspaces, track expenses together, and stay aligned on budgets.",
+      content: DESCRIPTION,
     },
     {
       property: "og:type",
@@ -66,11 +68,23 @@ export const head: DocumentHead = {
     },
     {
       property: "og:image",
-      content: "/imgs/logo.webp",
+      content: "https://zherani.my.id/imgs/og-image.jpg",
+    },
+    {
+      property: "og:image:width",
+      content: "1024",
+    },
+    {
+      property: "og:image:height",
+      content: "500",
     },
     {
       name: "twitter:card",
       content: "summary_large_image",
+    },
+    {
+      name: "twitter:image",
+      content: "https://zherani.my.id/imgs/og-image.jpg",
     },
     {
       name: "twitter:title",
@@ -78,22 +92,15 @@ export const head: DocumentHead = {
     },
     {
       name: "twitter:description",
-      content:
-        "Shared money manager for couples, families, roommates, and friends. Stay within budget before you spend.",
+      content: DESCRIPTION,
     },
   ],
   links: [
     {
       rel: "preload",
-      href: "/imgs/logo.webp",
+      href: "/imgs/screens/transactions.webp",
       as: "image",
       type: "image/webp",
-    },
-    {
-      rel: "preload",
-      href: "/imgs/screenshots/hero.webp",
-      as: "image",
-      type: "image/jpeg",
     },
   ],
 };

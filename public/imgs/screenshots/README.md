@@ -1,18 +1,31 @@
-# App screenshots
+# App images
 
-Screenshots live here as JPG (1080×2180). Source files were copied from `new-image/`.
+## `public/imgs/screens/` (phone frame)
 
-| File | Source | Used in |
-|------|--------|---------|
-| `hero.jpg` | workspace center.jpg | Hero |
-| `feature-collaborate.jpg` | share workspace.jpg | Features — collaborate |
-| `feature-workspaces.jpg` | switch workspace.jpg | Features — multi-workspace |
-| `feature-budgets.jpg` | budget.jpg | Features — budgets |
-| `feature-reports.jpg` | monthly insights.jpg | Features — reports / insights |
-| `download-cta.jpg` | entries.jpg | Download CTA banner |
-| `gallery-01.jpg` | calendar.jpg | Screenshots carousel |
-| `gallery-02.jpg` | account balance details.jpg | Screenshots carousel |
-| `gallery-03.jpg` | recurring entries.jpg | Screenshots carousel |
-| `gallery-04.jpg` | profile.jpg | Screenshots carousel |
+Raw app screens from `new-ss-raw/`, shown inside the CSS phone frame
+(`src/components/phone-frame`). The phone's status bar (rows 0–100) and the
+Android navigation bar (rows 2276+) are cropped off, then resized to 600×1209 webp.
 
-Replace any file here to update the site — no code changes needed.
+| File | Used in |
+|------|---------|
+| `transactions.webp` | Hero |
+| `share.webp` | Features: invite your people |
+| `activity.webp` | Features: see who changed what |
+| `workspaces.webp` | Features: personal and business apart |
+| `budget.webp` | Features: budgets |
+| `insights.webp` | Features: insights |
+| `history.webp` | Download CTA banner |
+
+To add one, from the project root:
+
+    node -e 'require("sharp")("new-ss-raw/NAME.png").extract({left:0,top:100,width:1080,height:2176}).resize(600).webp({quality:82}).toFile("public/imgs/screens/NAME.webp")'
+
+## `public/imgs/screenshots/` (store screenshots)
+
+Play Store screenshots from `new-ss/` with their own headline and background,
+resized to 720×1280 webp. Used in the "See Zherani in action" carousel:
+`balances`, `account-history`, `search`, `recurring`.
+
+    node -e 'require("sharp")("new-ss/N-NAME.webp").resize(720,1280).webp({quality:82}).toFile("public/imgs/screenshots/NAME.webp")'
+
+`public/imgs/og-image.jpg` (link preview image) comes from `new-ss/0-feature-graphic.webp`.

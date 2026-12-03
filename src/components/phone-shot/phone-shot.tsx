@@ -1,14 +1,12 @@
-import { component$, useSignal, type QwikIntrinsicElements } from "@builder.io/qwik";
+import {
+  component$,
+  useSignal,
+  type QwikIntrinsicElements,
+} from "@builder.io/qwik";
 
 /**
- * Drop 1080×2180 screenshots at these paths under public/imgs/screenshots/:
- *   hero.webp
- *   feature-collaborate.webp
- *   feature-workspaces.webp
- *   feature-budgets.webp
- *   feature-reports.webp
- *   gallery-01.webp … gallery-04.webp
- *   download-cta.webp
+ * Shows a 9:16 app screenshot (720×1280 webp in public/imgs/screenshots/).
+ * See public/imgs/screenshots/README.md for which file is used where.
  */
 export type PhoneShotProps = {
   src: string;
@@ -23,8 +21,8 @@ export const PhoneShot = component$<PhoneShotProps>((props) => {
   return (
     <div
       class={[
-        "relative w-[220px] sm:w-[240px] lg:w-[260px] shrink-0 overflow-hidden rounded-box bg-base-300 shadow-lg ring-1 ring-base-content/10",
-        "aspect-[1080/2180]",
+        "rounded-box bg-base-300 ring-base-content/10 relative w-[220px] shrink-0 overflow-hidden shadow-lg ring-1 sm:w-[240px] lg:w-[260px]",
+        "aspect-[9/16]",
         props.class,
       ]}
     >
@@ -32,8 +30,8 @@ export const PhoneShot = component$<PhoneShotProps>((props) => {
         <img
           src={props.src}
           alt={props.alt}
-          width={props.width ?? 1080}
-          height={props.height ?? 2180}
+          width={props.width ?? 720}
+          height={props.height ?? 1280}
           class="absolute inset-0 h-full w-full object-cover"
           loading={props.priority ? "eager" : "lazy"}
           decoding="async"
@@ -46,7 +44,7 @@ export const PhoneShot = component$<PhoneShotProps>((props) => {
       {failed.value && (
         <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
           <span class="skeleton absolute inset-0 h-full w-full rounded-none"></span>
-          <span class="relative z-10 text-xs font-medium text-base-content/60">
+          <span class="text-base-content/60 relative z-10 text-xs font-medium">
             {props.alt}
           </span>
         </div>

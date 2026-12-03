@@ -251,7 +251,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
         },
         {
           property: "og:image",
-          content: "https://zherani.my.id/imgs/logo.webp",
+          content: "https://zherani.my.id/imgs/og-image.jpg",
         },
       ],
     };
@@ -280,7 +280,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
       },
       {
         property: "og:image",
-        content: "https://zherani.my.id/imgs/logo.webp",
+        content: "https://zherani.my.id/imgs/og-image.jpg",
       },
       {
         property: "og:type",
@@ -300,7 +300,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
       },
       {
         name: "twitter:image",
-        content: "https://zherani.my.id/imgs/logo.webp",
+        content: "https://zherani.my.id/imgs/og-image.jpg",
       },
     ],
   };
