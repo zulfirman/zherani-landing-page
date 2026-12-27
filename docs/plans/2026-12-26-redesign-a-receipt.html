@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zherani: shared money manager for couples, families and roommates</title>
+<meta name="description" content="Zherani is a shared money manager. Share a budget with your partner, family or roommates, see every expense as it's added, and get a warning before you overspend. Free on Android and the web.">
+<meta name="theme-color" content="#241a26">
+<link rel="icon" href="../../public/imgs/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --desk:#a6ddd1; --desk-line:#5fa99b; --on-desk:#241a26;
+  --paper:#fffaf2; --paper-2:#f6ecdf; --ink:#241a26; --muted:#5c4d5f; --rule:#8b7b8b;
+  --link:#0c655d; --btn:#0c655d; --on-btn:#fffaf2; --btn-hover:#084b45;
+  --printer:#241a26; --slot:#0f0911; --on-printer:#fffaf2; --printer-btn:#7dd3c0; --on-printer-btn:#241a26;
+  --slip:#ffe2a0; --on-slip:#241a26; --mark:#ffc95c; --on-mark:#241a26;
+  --olivia:#ff8d7c; --ryan:#7dd3c0; --on-chip:#241a26;
+  --warn:#a3123a; --ring:#241a26; --shade:rgb(36 26 38 / .2);
+  --sk-ink-1:#241a26; --sk-ink-2:#241a26;
+  --pad:clamp(1.25rem,6vw,4.5rem);
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#0c1424; --desk-line:#5b7399; --on-desk:#e6edfb;
+  --paper:#1b2943; --paper-2:#24355a; --ink:#edf2fd; --muted:#b9c6df; --rule:#8095ba;
+  --link:#86d3ff; --btn:#86d3ff; --on-btn:#0c1424; --btn-hover:#b5e4ff;
+  --printer:#050a14; --slot:#000; --on-printer:#edf2fd; --printer-btn:#86d3ff; --on-printer-btn:#0c1424;
+  --slip:#55431a; --on-slip:#fff3d6; --mark:#f4b63f; --on-mark:#241a26;
+  --warn:#ffa3b5; --ring:#ffd37a; --shade:rgb(0 0 0 / .45);
+  --sk-ink-1:#38b3a7; --sk-ink-2:#f0776a;
+}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:6.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 1.0625rem/1.65 Recursive,"Avenir Next","Segoe UI",system-ui,sans-serif;font-variation-settings:"MONO" 0,"CASL" 0,"CRSV" .5;overflow-wrap:break-word}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{line-height:1.12;font-weight:800;font-variation-settings:"MONO" 0,"CASL" .6,"CRSV" 0;letter-spacing:-.022em;text-wrap:balance}
+p{text-wrap:pretty}
+h2{font-size:clamp(1.75rem,1.35rem + 1.7vw,2.5rem)}
+h3{font-size:clamp(1.3rem,1.15rem + .6vw,1.6rem);letter-spacing:-.015em}
+a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:4px}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:fixed;left:1rem;top:-6rem;z-index:20;background:var(--paper);color:var(--ink);padding:.75rem 1.25rem;border-radius:.5rem}
+.skip:focus{top:1rem}
+.num{font-variation-settings:"MONO" 1,"CASL" 0,"CRSV" 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* The printer: header is the machine, its slot feeds the page. */
+.printer{position:sticky;top:0;z-index:10;background:var(--printer);color:var(--on-printer)}
+.printer::after{content:"";position:absolute;left:50%;top:100%;translate:-50% -1px;width:min(48rem,100%);height:.8rem;background:var(--printer);border-radius:0 0 .8rem .8rem;border-bottom:.3rem solid var(--slot)}
+.printer .in{max-width:80rem;margin:auto;padding:.6rem clamp(.75rem,3vw,2rem);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;justify-content:space-between}
+.printer :focus-visible{outline-color:#ffd37a}
+.brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;color:inherit;text-decoration:none;font-weight:800;font-size:1.25rem;font-variation-settings:"CASL" .6}
+.brand img{width:2.25rem;height:2.25rem;border-radius:.6rem}
+.printer nav{display:none}
+.printer nav ul{display:flex;gap:.25rem}
+.printer nav a{display:flex;align-items:center;min-height:44px;padding:0 .85rem;color:inherit;text-decoration:none;font-size:1rem}
+.printer nav a:hover{text-decoration:underline}
+@media (min-width:56em){.printer nav{display:block}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.65rem 1.35rem;border-radius:.65rem;border:2px solid var(--btn);background:var(--btn);color:var(--on-btn);font-weight:700;line-height:1.25;text-decoration:none;text-align:center}
+.btn:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
+.btn svg{width:1.2rem;height:1.2rem;flex:none}
+.btn.ghost{background:transparent;color:var(--link)}
+.btn.ghost:hover{background:var(--paper-2);border-color:var(--btn)}
+.printer .btn{min-height:2.75rem;padding:.4rem 1rem;background:var(--printer-btn);border-color:var(--printer-btn);color:var(--on-printer-btn)}
+.printer .btn:hover{background:#fffaf2;border-color:#fffaf2;color:#241a26}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem}
+
+/* The paper */
+.paper{position:relative;width:min(45rem,100% - 1.25rem);margin-inline:auto;background:var(--paper);padding:0 var(--pad) 1px;box-shadow:-10px 0 14px -12px var(--shade),10px 0 14px -12px var(--shade)}
+.tear{position:absolute;left:0;right:0;top:calc(100% - 1px);height:.85rem;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 0 90deg,#0000 0) 50% 0/1.7rem 100% repeat-x}
+.struk{overflow:visible}
+.struk .eye{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .struk .eye{animation:blink 3.6s 1.4s 1}
+  @keyframes blink{0%,90%,100%{transform:none}94%,95.5%{transform:scaleY(.1)}}
+  .feed{animation:feed .95s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes feed{from{transform:translateY(-22rem)}to{transform:none}}
+}
+/* receipt line: name, dots, amount */
+.line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem}
+.line>*{min-width:0}.line>.num{margin-left:auto}
+.line>.dots{flex:1 1 1rem;min-width:1rem;border-bottom:2px dotted var(--rule);translate:0 -.28em}
+.line>.num{font-weight:700}
+.foot{color:var(--on-desk);max-width:64rem;margin:4.5rem auto 0;padding:0 1.25rem 3rem}
+.foot a{color:inherit}
+.btn{min-width:0;max-width:100%;overflow-wrap:anywhere}
+h1,h2,h3{overflow-wrap:anywhere}
+@media (max-height:30em){.printer{position:static}}
+
+/* hero */
+.hero{position:relative;padding:4rem 0 2.5rem}
+h1{font-size:clamp(2.5rem,1.35rem + 5.2vw,4.6rem);font-weight:900;letter-spacing:-.04em;line-height:1}
+.hero .lead{margin:1.5rem 0 1.75rem;font-size:clamp(1.125rem,1.05rem + .4vw,1.3rem);line-height:1.55;max-width:33rem}
+.hero .btns .btn{flex:1 1 min(13rem,100%)}
+.small{font-size:1rem;color:var(--muted)}
+.hero .small{margin-top:1rem}
+
+/* things clipped to the paper */
+.phone{width:min(15.5rem,100%);padding:.4rem;border-radius:2.1rem;background:#241a26;box-shadow:0 0 0 1px rgb(255 255 255/.18),0 12px 24px -10px var(--shade)}
+.phone>div{border-radius:1.75rem;overflow:hidden;background:#fcf7f4;color:#241a26}
+.phone span{display:flex;justify-content:center;align-items:center;height:1.6rem}
+.phone span::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#241a26}
+.phone img{width:100%;height:auto}
+.clip{position:relative;margin:2.5rem 0 .5rem;width:min(100%,21rem)}
+.crop{position:relative;overflow:hidden;border-radius:.6rem;background:#fcf7f4;box-shadow:0 0 0 1px rgb(36 26 38/.22),0 10px 20px -10px var(--shade)}
+.crop img{position:absolute;max-width:none;height:auto}
+.pc{position:absolute;z-index:1;width:1.5rem;height:3.5rem;top:-2.35rem;right:1rem;color:var(--ink)}
+.clip figcaption{margin-top:.75rem;font-size:1rem;line-height:1.45;font-variation-settings:"MONO" 0,"CASL" 1,"CRSV" 1,"slnt" -12;font-weight:500}
+.clip figcaption b{font-weight:800}
+.hero .clip{width:min(15.5rem,100%);margin:2.75rem auto -2.5rem}
+.hero .phone{height:22rem;overflow:hidden;border-radius:2.1rem 2.1rem 0 0;padding-bottom:0}
+.hero .phone>div{border-radius:1.75rem 1.75rem 0 0}
+.peek,.think{display:none}
+
+/* receipt head */
+.meta{border-block:3px double var(--rule);padding:1.1rem 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem 1.5rem}
+.meta dt{color:var(--muted)} .meta dd{font-weight:700;text-align:right}
+section>h2+p{margin-top:.75rem;max-width:36rem}
+section.block{position:relative;padding:3.25rem 0}
+section.block+section.block{border-top:2px dashed var(--rule)}
+.feat{position:relative;padding-top:2.25rem}
+.feat h3+p,.sub h3+p{margin-top:.6rem}
+.ticks{margin-top:.8rem;display:grid;gap:.4rem}
+.ticks li{display:flex;gap:.65rem}
+.ticks svg{width:1.1rem;height:1.1rem;flex:none;margin-top:.35rem;color:var(--link)}
+
+/* line items */
+.items>li{position:relative;padding:2rem 0 2.25rem;border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent)}
+.items .line{font-size:clamp(1.15rem,1rem + .7vw,1.45rem);line-height:1.3}
+.items .line .num{font-size:1.1em}
+.by{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:1rem;margin:.35rem 0 1.25rem}
+.chip{display:inline-grid;place-items:center;flex:none;width:1.6rem;height:1.6rem;border-radius:50%;font-weight:800;font-size:.875rem;line-height:1;color:var(--on-chip);background:var(--ryan)}
+.chip.o{background:var(--olivia)} .chip+.chip{margin-left:-.75rem;box-shadow:0 0 0 2px var(--paper)}
+.items h3+p{margin-top:.5rem}
+.prem{display:inline-block;background:var(--mark);color:var(--on-mark);font-weight:700;padding:0 .5rem;border-radius:.3rem;font-size:1rem;line-height:1.5}
+
+.sub{position:relative;padding:1.75rem 0 3.25rem}
+.sum{border-block:3px double var(--rule);padding:1rem 0;display:grid;gap:.4rem;margin-bottom:2.25rem}
+.sum .line{font-size:1.125rem}
+.sum .line.big{font-size:clamp(1.2rem,.85rem + 1.7vw,2rem);font-weight:800;line-height:1.3}
+.sum .big .num{font-weight:800}
+
+.items,.also,.steps,.items>li{min-width:0}
+.also{margin-top:1.5rem}
+.also li{padding:.9rem 0;border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent)}
+.also b,.who dt{font-weight:800}
+
+.steps{counter-reset:s;margin-top:1.75rem;display:grid;gap:1.6rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:3.25rem minmax(0,1fr);column-gap:.5rem}
+.steps li::before{content:counter(s);grid-row:1/3;font-size:3rem;line-height:.9;font-weight:900;font-variation-settings:"MONO" 1,"CASL" .6;color:var(--link)}
+.steps p{margin-top:.35rem}
+.who{margin-top:1.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem 2.25rem}
+@media (min-width:40em){.who{grid-template-columns:1fr 1fr}}
+
+/* reviews: yellow slips laid across the paper */
+.slips{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;margin-top:1.75rem}
+.slip{position:relative;background:var(--slip);color:var(--on-slip);padding:1.5rem 1.4rem 1.1rem;margin-inline:calc(var(--pad)*-.55);filter:drop-shadow(0 6px 6px var(--shade))}
+.slip::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:.6rem;background:radial-gradient(circle at 50% 0,var(--slip) .55rem,#0000 .58rem) 50% 0/1.2rem 100% repeat-x}
+.slip blockquote{line-height:1.55}
+.slip mark{background:var(--mark);color:var(--on-mark);font-weight:700;padding:0 .15em;border-radius:.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.slip figcaption{margin-top:1rem;line-height:1.35} .slip figcaption b{display:block;font-weight:800}
+.links{display:flex;flex-wrap:wrap;gap:0 1.75rem;margin-top:1.75rem}
+.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+.faq{margin-top:1.5rem;border-top:1px solid var(--rule)}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.5rem;padding:.7rem 0;font-weight:700;font-size:1.125rem;line-height:1.35;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--link)}
+.faq summary::after{content:"";flex:none;width:.65rem;height:.65rem;margin-right:.3rem;border:solid var(--link);border-width:0 3px 3px 0;rotate:45deg;translate:0 -.15rem}
+.faq details[open] summary::after{rotate:225deg;translate:0 .15rem}
+.faq details p{padding:0 2rem 1.4rem 0}
+
+.total{position:relative;padding:3rem 0 2.75rem;border-top:3px double var(--rule)}
+.total .lines{display:grid;gap:.5rem}
+.total .lines .line .num{font-variation-settings:inherit}
+.total h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.6rem 1rem;margin:1.5rem 0 .75rem;padding-top:1.25rem;border-top:3px solid var(--ink);font-size:clamp(1.9rem,1.4rem + 1.6vw,2.5rem)}
+.total h2 .num{margin-left:auto;font-size:min(2.3em,24vw);line-height:1;letter-spacing:-.07em;font-weight:900;font-variation-settings:"MONO" 1,"CASL" .6}
+.total .btns{margin:1.75rem 0 1rem}.total .btn{flex:1 1 min(13rem,100%);min-height:3.75rem;font-size:1.125rem}
+.bye{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-top:2.25rem;margin-bottom:-2.75rem}
+.bye p{flex:1 1 7rem;align-self:center;font-weight:700;font-variation-settings:"CASL" 1}
+.bye svg{width:11rem;flex:none}
+
+.foot nav ul{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.foot nav a{display:inline-flex;align-items:center;min-height:44px}
+.foot h2{font-size:1.125rem;letter-spacing:0;margin-top:1.25rem}
+.foot>p{margin-top:1.75rem}
+@media (max-width:22em){.bye svg{width:8.5rem}.items .line,.sum .line{gap:.35rem}}
+
+@media (min-width:48em) and (max-width:77.49em){.clip{margin-inline:auto}.clip:not(.hero *){width:24rem}}
+@media (min-width:48em){
+  .steps li{grid-template-columns:4rem 1fr}
+}
+@media (max-width:77.49em){.wide{display:none}}
+/* wide: the desk on both sides of the paper is where things get clipped */
+@media (min-width:77.5em){
+  .hero{padding:5.5rem 0 4rem;min-height:43rem}
+  .clip,.hero .clip{position:absolute;margin:0;width:min(20rem,50vw - 21.25rem);top:2.25rem}
+  .hero .clip{width:15.5rem;top:4.75rem}
+  .hero .phone{height:auto;padding-bottom:.4rem;border-radius:2.1rem}.hero .phone>div{border-radius:1.75rem}
+  .r{left:calc(100% + var(--pad) - 2.25rem)} .l{right:calc(100% + var(--pad) - 2.25rem)}
+  .l .pc{right:.45rem} .r .pc{right:auto;left:.45rem}
+  .l figcaption{padding-right:2.75rem;text-align:left} .r figcaption{padding-left:2.75rem}
+  .r.t{rotate:1.2deg}.l.t{rotate:-1.2deg}
+  .clip figcaption{color:var(--on-desk)}
+  .peek{display:block;position:absolute;width:12.5rem;right:calc(100% + var(--pad) + 1.25rem);top:15rem;rotate:-6deg}
+  .paper{isolation:auto}
+  .slips{grid-template-columns:repeat(4,1fr);gap:1.25rem;width:76rem;margin-left:calc(50% - 38rem);align-items:start}
+  .slip{margin-inline:0}
+  .slip:nth-child(1){rotate:-1deg}.slip:nth-child(2){margin-top:1.75rem}.slip:nth-child(3){margin-top:.5rem;rotate:.7deg}.slip:nth-child(4){margin-top:2.25rem;rotate:-.5deg}
+  .items>li{min-height:16.5rem}
+  .items>li:nth-child(5){min-height:18rem}
+  .think{display:block;position:absolute;width:12.5rem;right:calc(100% + var(--pad) + 1.5rem);top:6rem;rotate:4deg}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="printer">
+  <div class="in">
+    <a class="brand" href="#main"><img src="../../public/imgs/logo.webp" width="36" height="36" alt="">Zherani</a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#features">What it does</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ul></nav>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Google Play<span class="vh"> (opens in a new tab)</span></a>
+  </div>
+</header>
+
+<div class="feed">
+<main id="main" class="paper" tabindex="-1">
+
+  <section class="hero" aria-labelledby="t">
+    <h1 id="t">Everything you spend together, on one receipt</h1>
+    <p class="lead">Zherani is a shared money manager for couples, families and roommates. Everyone sees each expense as it's added, and you get a warning before a category goes over budget.</p>
+    <div class="btns">
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a>
+      <a class="btn ghost" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c3 3 4 6 4 9.500s-1 6.500-4 9.500c-3-3-4-6-4-9.500s1-6.500 4-9.500z"/></svg>Open in browser<span class="vh"> (opens in a new tab)</span></a>
+    </div>
+    <p class="small">Free plan. Works on Android, and in the browser on iPhone and computers. Any currency.</p>
+    <div class="peek"><svg class="struk p-pointing" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(3 120 232)"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M178 136q24-4 50-16" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="93" cy="125" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="161" cy="125" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="104" cy="110" r="7" fill="#241a26"/></g><g class="eye"><circle cx="150" cy="110" r="7" fill="#241a26"/></g></g></g><g class="mo"><g class="mouth"><path d="M114 118h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M120 132q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="127.0" cy="127.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="127.0" cy="134.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g><g class="marks"><path d="M214 92l4-9M228 98l8-7" fill="none" stroke="#1e948a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="clip r"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="phone"><div><span></span><img src="../../public/imgs/screens/transactions.webp" width="600" height="1209" fetchpriority="high" alt="Adding an expense in the Zherani app: choose the workspace, the account, such as joint checking or cash, and a category, such as groceries or rent."></div></div></div>
+  </section>
+
+  <section class="block" id="features" aria-labelledby="who-h" style="padding-top:0">
+    <dl class="meta">
+      <dt>Workspace</dt><dd>Mitchell Household</dd>
+      <dt>Month</dt><dd>October 2026</dd>
+      <dt>Shared by</dt><dd>Olivia and Ryan</dd>
+    </dl>
+    <p class="small" style="margin-top:.75rem">An example household with demo figures, the same ones you see in the screenshots.</p>
+
+    <div class="feat" style="padding-top:3rem">
+      <h2 id="who-h">First, who's on it</h2>
+    </div>
+    <div class="feat">
+      <h3>Invite your people</h3>
+      <p>Send an email or a link. Everyone who joins works from the same accounts, categories and budgets, so nobody has to send screenshots or ask who paid.</p>
+      <ul class="ticks">
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11l5 5 9-12"/></svg>See everyone in the member list</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11l5 5 9-12"/></svg>The workspace owner controls who can join</li>
+      </ul>
+      <figure class="clip l t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:564/560"><img src="../../public/imgs/screens/share.webp" width="600" height="1209" loading="lazy" decoding="async" alt="The share screen: type an email address and send an invite, or get a link to share." style="width:106.383%;left:-3.191%;top:-45.357%"></div></figure>
+    </div>
+    <div class="feat">
+      <h3>Keep the rest of your money separate</h3>
+      <p>Make as many workspaces as you need: home, a trip, freelance work, or one that's only yours. Each has its own accounts, categories and members, and you switch in a tap.</p>
+      <figure class="clip r t wide"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:552/554"><img src="../../public/imgs/screens/workspaces.webp" width="600" height="1209" loading="lazy" decoding="async" alt="Switching between two workspaces, Mitchell Household and Business." style="width:108.696%;left:-4.348%;top:-59.928%"></div></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="items-h" style="padding-bottom:0">
+    <h2 id="items-h">Then, what you spent</h2>
+    <p>Every line shows what it was, what it cost and who added it.</p>
+    <ol class="items">
+      <li>
+        <p class="line"><b>Pumpkin patch</b><span class="dots"></span><span class="num">$18.00</span></p>
+        <p class="by"><span class="chip o" aria-hidden="true">O</span>Added by Olivia, 30 Oct, credit card</p>
+        <h3>Add it in seconds</h3>
+        <p>Pick an account and a category, tap a quick amount, save. Income works the same way.</p>
+      </li>
+      <li>
+        <p class="line"><b>Dinner out</b><span class="dots"></span><span class="num">$34.20</span></p>
+        <p class="by"><span class="chip" aria-hidden="true">R</span>Added by Ryan, 30 Oct, credit card</p>
+        <h3>See who added what, and when</h3>
+        <p>Each workspace keeps an activity log of every change, with a name and a time on it. Filter it by member when you only want one person's entries.</p>
+        <figure class="clip l t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:600/430"><img src="../../public/imgs/screens/activity.webp" width="600" height="1209" loading="lazy" decoding="async" alt="The activity log. Olivia Mitchell added 18 dollars in entertainment and Ryan Mitchell added 34 dollars 20 in dining out, both on 30 October 2026." style="width:100.000%;left:0.000%;top:-63.953%"></div><figcaption><b>Ryan:</b> No more “was that you or me?”</figcaption></figure>
+      </li>
+      <li>
+        <p class="line"><b>Groceries, all month</b><span class="dots"></span><span class="num">$840.00</span></p>
+        <p class="by"><span class="chip o" aria-hidden="true">O</span><span class="chip" aria-hidden="true">R</span>Shared budget: $800.00 a month</p>
+        <h3>Get the warning before, not after</h3>
+        <p>Set a monthly limit for each category and watch it fill up. If an expense would push a category over, Zherani tells you and asks you to confirm before saving. The choice stays yours.</p>
+        <figure class="clip r t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:576/390"><img src="../../public/imgs/screens/budget.webp" width="600" height="1209" loading="lazy" decoding="async" alt="Two budgets for October. Groceries is over by 40 dollars, at 840 of 800. Dining out is over by 26 dollars 5 cents, at 376.05 of 350." style="width:104.167%;left:-2.083%;top:-186.667%"></div><figcaption><b>Olivia:</b> We knew before we paid. Halloween won.</figcaption></figure>
+      </li>
+      <li>
+        <p class="line"><b>Shopping</b><span class="dots"></span><span class="num">$24.99</span></p>
+        <p class="by"><span class="chip o" aria-hidden="true">O</span>Added by Olivia, 29 Oct, credit card</p>
+        <h3>Find it again later</h3>
+        <p>Search by category, account, member and dates, and see what the results add up to.</p>
+        <figure class="clip l t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:440/312"><img src="../../public/imgs/screenshots/search.webp" width="720" height="1280" loading="lazy" decoding="async" alt="A search result: 18 dollars for the pumpkin patch, entertainment, paid by credit card, created by Olivia Mitchell on 30 October 2026." style="width:163.636%;left:-31.818%;top:-248.397%"></div></figure>
+      </li>
+      <li>
+        <p class="line"><b>Coffee</b><span class="dots"></span><span class="num">$0.50</span></p>
+        <p class="by"><span class="chip" aria-hidden="true">R</span>Added by Ryan, 29 Oct, cash</p>
+        <h3>Even the coins have a home</h3>
+        <p>Checking, savings, credit card and cash sit side by side with a total on top. Move money between them with a transfer, and open any account to see its running balance.</p>
+        <figure class="clip r t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:446/632"><img src="../../public/imgs/screenshots/balances.webp" width="720" height="1280" loading="lazy" decoding="async" alt="Account balances: joint checking, savings, credit card and cash, each with its own balance, and the total balance above them." style="width:161.435%;left:-30.045%;top:-90.981%"></div></figure>
+      </li>
+      <li>
+        <p class="line"><b>Everything else</b><span class="dots"></span><span class="num">$3,192.29</span></p>
+        <p class="by"><span class="chip o" aria-hidden="true">O</span><span class="chip" aria-hidden="true">R</span>The rest of October, between them</p>
+        <h3>Bills that add themselves <span class="prem">Premium</span></h3>
+        <p>Salary, rent, subscriptions: set them up once and Zherani records them on schedule.</p>
+        <figure class="clip l t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:464/314"><img src="../../public/imgs/screenshots/recurring.webp" width="720" height="1280" loading="lazy" decoding="async" alt="A recurring expense: phone and internet, 104 dollars from joint checking, added automatically every month." style="width:155.172%;left:-27.586%;top:-140.764%"></div></figure>
+      </li>
+    </ol>
+
+    <div class="sub">
+      <div class="sum">
+        <p class="line big"><span>Spent in October</span><span class="dots"></span><span class="num">$4,109.98</span></p>
+        <p class="line"><span>Came in</span><span class="dots"></span><span class="num">$4,721.91</span></p>
+        <p class="line"><span>Left over</span><span class="dots"></span><span class="num">$611.93</span></p>
+      </div>
+      <h3>Know where it went</h3>
+      <p>Monthly insights sum up what came in, what went out and how much you kept. Then they break it down by category, against your budget and against last month.</p>
+      <figure class="clip r t"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:500/494"><img src="../../public/imgs/screens/insights.webp" width="600" height="1209" loading="lazy" decoding="async" alt="Month summary for October 2026: 4.72 thousand dollars in, 4.11 thousand out, 611 dollars 93 left, a 13 percent savings rate." style="width:120.000%;left:-10.000%;top:-61.943%"></div></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="also-h">
+    <h2 id="also-h">Also on the bill</h2>
+    <ul class="also">
+      <li><b>A calendar of your spending.</b> Look back day by day, with a total on each date.</li>
+      <li><b>Every currency in the world.</b> Use it where you live and where you travel.</li>
+      <li><b>Android or any browser.</b> There's no iPhone app yet, but the web version works in Safari and is the same Zherani.</li>
+      <li><b>Room for one.</b> Zherani works just as well when it's only you.</li>
+    </ul>
+    <figure class="clip l t wide"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:512/332"><img src="../../public/imgs/screens/history.webp" width="600" height="1209" loading="lazy" decoding="async" alt="The history calendar for late October, with a spending total on each day." style="width:117.188%;left:-8.594%;top:-221.386%"></div></figure>
+  </section>
+
+  <section class="block" id="how-it-works" aria-labelledby="how-h">
+    <h2 id="how-h">Start your own in three steps</h2>
+    <ol class="steps">
+      <li><h3>Create a workspace</h3><p>One for your household, a trip or your business, each with its own accounts, categories and currency.</p></li>
+      <li><h3>Invite your people</h3><p>By email or link. Or skip this step and use it on your own.</p></li>
+      <li><h3>Add what you spend</h3><p>Set a monthly limit for each category, then log expenses as they happen.</p></li>
+    </ol>
+    <figure class="clip r t wide"><svg class="pc" viewBox="0 0 24 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M17 17v28a5.500 5.500 0 0 1-11 0V12a7.500 7.500 0 0 1 15 0v34"/></svg><div class="crop" style="aspect-ratio:472/560"><img src="../../public/imgs/screenshots/account-history.webp" width="720" height="1280" loading="lazy" decoding="async" alt="The joint checking account, with its current balance and the running balance after each transfer and salary." style="width:152.542%;left:-26.271%;top:-74.643%"></div></figure>
+  </section>
+
+  <section class="block" aria-labelledby="who-for">
+    <h2 id="who-for">Whose receipt is it?</h2>
+    <dl class="who">
+      <div><dt>Couples</dt><dd>One household budget, and no more arguing over receipts in the chat.</dd></div>
+      <div><dt>Families</dt><dd>Income and daily spending together, so everyone knows where the month stands.</dd></div>
+      <div><dt>Roommates</dt><dd>Rent, utilities and groceries in the open, so everyone can see what the home costs.</dd></div>
+      <div><dt>Friends</dt><dd>A trip or an event in its own workspace, logged as you go, without a spreadsheet.</dd></div>
+      <div><dt>Just you</dt><dd>A warning before an expense takes you over budget, while you can still change your mind.</dd></div>
+      <div><dt>Freelancers</dt><dd>Work income and personal spending apart, each with its own accounts.</dd></div>
+    </dl>
+  </section>
+
+  <section class="block" id="reviews" aria-labelledby="rev-h">
+    <h2 id="rev-h">Notes from launch reviewers</h2>
+    <p>Real reviews, from Product Hunt and Fazier.</p>
+    <div class="slips">
+      <figure class="slip"><blockquote><p>“Shared money is such an awkward thing to track. … Having one place where you can both just see what's been spent <mark>takes the guesswork out of it</mark>.”</p></blockquote><figcaption><b>Elliot Ma</b>Launch reviewer</figcaption></figure>
+      <figure class="slip"><blockquote><p>“Framing this around shared workspaces rather than personal finance is <mark>the right wedge</mark>, since that's the case existing budgeting apps handle worst.”</p></blockquote><figcaption><b>Roberto Brogi</b>Launch reviewer</figcaption></figure>
+      <figure class="slip"><blockquote><p>“The real problem Zherani solves is <mark>visibility and trust in shared finances</mark>. … Having a single source of truth where everyone can see expenses in real-time, categorized and organized, removes the friction that kills collaborative money management.”</p></blockquote><figcaption><b>Gal Dayan</b>Launch reviewer</figcaption></figure>
+      <figure class="slip"><blockquote><p>“The shared workspaces concept is genuinely useful, especially for couples and families … Nice execution on making the collaborative angle <mark>feel native rather than bolted on</mark>.”</p></blockquote><figcaption><b>Hafize</b>Launch reviewer</figcaption></figure>
+    </div>
+    <p class="links">
+      <a href="https://www.producthunt.com/products/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">Read reviews on Product Hunt<span class="vh"> (opens in a new tab)</span></a>
+      <a href="https://fazier.com/launches/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">See Zherani on Fazier<span class="vh"> (opens in a new tab)</span></a>
+    </p>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-h">
+    <div class="think"><svg class="struk p-partnerThinking nota" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g transform="rotate(-2 121 232)"><g class="breathe"><g class="aR"><g class="aR2"><path d="M188 154q26 2 23-26" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="pen"><g transform="rotate(-24 211 126)"><path d="M211 140V96" fill="none" stroke="#f2b544" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M211 95v-7" fill="none" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="102" cy="130" r="7" fill="#241a26"/></g><g class="eye"><circle cx="148" cy="130" r="7" fill="#241a26"/></g></g></g><g class="brow"><path d="M139 112q8-6 16-1" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><path d="M115 148q8 2 13-3" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="148.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="155.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="pad"><path d="M54 154q-18 34 14 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-6 90 188)"><path d="M70 166h40q6 0 6 6v36q0 6-6 6h-40q-6 0-6-6v-36q0-6 6-6z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 180l4 4l7-8M76 198l4 4l7-8" fill="none" stroke="#1e948a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 181h10M96 199h10" fill="none" stroke="#7dd3c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g></g></svg></div>
+    <h2 id="faq-h">Questions people ask</h2>
+    <div class="faq">
+      <details open><summary>How much does it cost?</summary><p>Zherani is free to use, with a limit on the number of transactions. Premium removes the limit and adds recurring transactions. You can pay monthly or yearly, and you'll see the exact price before you subscribe. Both plans are subscriptions; there's no one-time purchase.</p></details>
+      <details><summary>What is Zherani?</summary><p>A money manager built for sharing. You create a workspace, invite the people you share money with, and everyone tracks expenses, income and budgets in the same place. It works just as well on your own.</p></details>
+      <details><summary>How does sharing a workspace work?</summary><p>Send an invite link or email from your workspace. Once someone joins, they see the workspace's expenses, budgets and accounts as they're added, including who added each one and when.</p></details>
+      <details><summary>Can I keep personal and shared money separate?</summary><p>Yes. Create as many workspaces as you need, for example one for personal spending, one for the household and one for freelance work. Each has its own accounts, categories and members.</p></details>
+      <details><summary>What happens when I go over budget?</summary><p>If an expense would push a category over its budget, Zherani shows a warning and asks you to confirm before saving it. You can still save it, but you'll know before the money is gone, not after.</p></details>
+      <details><summary>Is there an iPhone app?</summary><p>Not yet. On iPhone, use the web version at app.zherani.my.id in Safari or any other browser. It's the same Zherani as the Android app.</p></details>
+      <details><summary>Where can I get Premium?</summary><p>On Android, subscribe in the app through Google Play, which shows the price in your local currency. On the web (including iPhone), subscribe at app.zherani.my.id with a secure checkout powered by Polar. Premium is tied to your account, so wherever you subscribe, it works on both Android and the web.</p></details>
+      <details><summary>Which currencies are supported?</summary><p>All of them. Zherani supports every currency in the world, so it works wherever you live or travel.</p></details>
+      <details><summary>How is my data handled?</summary><p>Workspaces are isolated from each other, and you control who gets in through invitations and links. Data is encrypted in transit, and you can ask for your data to be deleted.</p></details>
+    </div>
+  </section>
+
+  <section class="total" id="download" aria-labelledby="tot">
+    <div class="lines">
+      <p class="line"><span>Zherani on Android</span><span class="dots"></span><span class="num">Free plan</span></p>
+      <p class="line"><span>Zherani in the browser</span><span class="dots"></span><span class="num">Free plan</span></p>
+      <p class="line"><span>Premium</span><span class="dots"></span><span class="num">Optional</span></p>
+    </div>
+    <h2 id="tot"><span>Total to start</span> <span class="num">$0.00</span></h2>
+    <div class="btns">
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a>
+      <a class="btn ghost" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c3 3 4 6 4 9.500s-1 6.500-4 9.500c-3-3-4-6-4-9.500s1-6.500 4-9.500z"/></svg>Open in browser<span class="vh"> (opens in a new tab)</span></a>
+    </div>
+    <p class="small">The free plan has a limit on the number of transactions. Premium, monthly or yearly, removes it and adds recurring transactions.</p>
+    <div class="bye"><p>Thanks for reading the whole receipt.</p><svg class="struk p-pairHighFive" viewBox="-20 -36 280 296" aria-hidden="true"><g class="pA"><g transform="translate(-26.4 67.2) scale(0.72)"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(0 120 232)"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><path d="M178 138Q194.8 84.0 190.8 40.0" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="pB nota"><g transform="translate(87.9 67.2) scale(0.72)"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g transform="rotate(0 121 232)"><g class="breathe"><g class="aL"><path d="M54 154Q34.4 90.0 40.4 40.0" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M188 154q20 8 18 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M90 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M108 142h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M114 156q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="151.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="158.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="clapm"><path d="M114 78V63M99 84l-10-10M129 84l10-10" fill="none" stroke="#f2b544" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+  </section>
+  <div class="tear" aria-hidden="true"></div>
+</main>
+
+<footer class="foot">
+  <nav aria-label="Footer"><ul>
+    <li><a href="#main">Home</a></li>
+    <li><a href="#features">What it does</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#faq">Questions</a></li>
+    <li><a href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer">Google Play<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer">Web app<span class="vh"> (opens in a new tab)</span></a></li>
+  </ul></nav>
+  <h2 id="seen">Find us on</h2>
+  <nav aria-labelledby="seen"><ul>
+    <li><a href="https://fazier.com/launches/zherani.my.id" target="_blank" rel="noopener noreferrer">Fazier<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://www.uneed.best/tool/zherani" target="_blank" rel="noopener noreferrer">Uneed<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://www.launchpact.io/p/zherani" target="_blank" rel="noopener noreferrer">LaunchPact<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://www.producthunt.com/products/zherani-shared-money-manager/reviews/new?utm_source=badge-product_review&amp;utm_medium=badge" target="_blank" rel="noopener noreferrer">Product Hunt<span class="vh"> (opens in a new tab)</span></a></li>
+  </ul></nav>
+  <p>© 2026 Zherani. All rights reserved.</p>
+</footer>
+</div>
+</body>
+</html>

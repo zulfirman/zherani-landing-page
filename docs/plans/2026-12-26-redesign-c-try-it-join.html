@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-state="valid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join Mitchell Household on Zherani</title>
+  <meta name="description" content="Ryan Mitchell invited you to join Mitchell Household. Tap to open Zherani and track expenses and budgets together.">
+  <meta name="theme-color" content="#7dd3c0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c4a45" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../public/imgs/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      /* Site */
+      --page: #ffffff; --soft: #eef8f6; --ink: #241a2c; --muted: #584e60; --line: #d5dedc;
+      --stage: #7dd3c0; --on-stage: #241a2c; --on-stage-2: #372b40;
+      --link: #0f665e; --btn: #241a2c; --on-btn: #ffffff; --btn2: #ffffff; --on-btn2: #241a2c; --btn2-line: #241a2c;
+      --focus: #241a2c; --focus-gap: #ffffff;
+      /* The app's own theme, used inside every piece of demo UI */
+      --a-bg: #fcf8f5; --a-card: #ffffff; --a-ink: #2a1533; --a-muted: #62556a; --a-line: #e3dad8;
+      --a-pill: #e9e3e5; --a-primary: #14736b; --a-on-primary: #ffffff; --a-tint: #dcefec;
+      --a-err: #b0073a; --a-err-fill: #c1003f; --a-err-tint: #f9dde4; --a-warn: #f4b63f; --a-ok: #0d6b3f; --a-ok-tint: #d6f3e2;
+      --a-track: #e3dad8; --a-frame: #241a2c;
+      --sk-ink-1: #241a26; --sk-ink-2: #241a26;
+      --display: "Gabarito", "Trebuchet MS", system-ui, sans-serif;
+      --body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #0c1122; --soft: #121a30; --ink: #eef2f8; --muted: #aeb8ca; --line: #2b3650;
+        --stage: #0c4a45; --on-stage: #f2fbf9; --on-stage-2: #cdeae4;
+        --link: #7dd3c0; --btn: #7dd3c0; --on-btn: #10201f; --btn2: transparent; --on-btn2: #eef2f8; --btn2-line: #9fb0c4;
+        --focus: #ffffff; --focus-gap: #0c1122;
+        --a-bg: #0f172b; --a-card: #18223a; --a-ink: #eef2f8; --a-muted: #aab6ca; --a-line: #33415c;
+        --a-pill: #293550; --a-primary: #4cc3f7; --a-on-primary: #08192a; --a-tint: #17384f;
+        --a-err: #ff9db0; --a-err-fill: #f0476a; --a-err-tint: #47172a; --a-warn: #f4b63f; --a-ok: #7fe0a9; --a-ok-tint: #143d2d;
+        --a-track: #33415c; --a-frame: #050813;
+        --sk-ink-1: #35b3a7; --sk-ink-2: #f07a6a;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; overflow-wrap: break-word; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); }
+    h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
+    ul, ol { list-style: none; } fieldset { border: 0; min-width: 0; } img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+    h1 { font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem); line-height: .98; letter-spacing: -.03em; }
+    h2 { font-size: clamp(2rem, 1.4rem + 2.5vw, 3.25rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.375rem; }
+    a { color: var(--link); text-underline-offset: .2em; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); }
+    .sprite { position: absolute; } .i { width: 1.25em; height: 1.25em; flex: none; }
+    .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -6rem; z-index: 50; padding: .75rem 1.25rem; background: var(--btn); color: var(--on-btn); border-radius: .75rem; }
+    .skip:focus { top: .5rem; }
+    .wrap { width: min(80rem, 100% - 2.5rem); margin-inline: auto; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .625rem 1.375rem; border: 2px solid var(--btn); border-radius: 1rem; background: var(--btn); color: var(--on-btn); font-weight: 600; text-decoration: none; text-align: center; line-height: 1.2; }
+    .btn:hover { text-decoration: underline; }
+    .btn.alt { background: var(--btn2); color: var(--on-btn2); border-color: var(--btn2-line); }
+    .btn.small { min-height: 2.75rem; padding: .5rem 1rem; border-radius: .875rem; font-size: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: .625rem; min-height: 2.75rem; font: 700 1.375rem/1 var(--display); color: inherit; text-decoration: none; }
+    .brand img { border-radius: .625rem; }
+    .struk { display: block; overflow: visible; }
+    .av { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--a-tint); color: var(--a-ink); font-size: .8125rem; font-weight: 700; flex: none; }
+    .av.r { background: var(--a-primary); color: var(--a-on-primary); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Mint behind the top, the card sits across the edge */
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--stage); color: var(--on-stage); } header .wrap { min-height: 4.5rem; display: flex; align-items: center; }
+    .wrap { width: min(66rem, 100% - 2.5rem); }
+    main { flex: 1; background: linear-gradient(var(--stage) 0 22rem, var(--page) 22rem); }
+    main .wrap { padding-block: 1.5rem 4rem; }
+    .card { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); border-radius: 2rem; overflow: hidden; background: var(--page); border: 2px solid var(--btn2-line); }
+    .act { padding: clamp(1.5rem, 4.5vw, 3.5rem); }
+    h1 { font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem); line-height: 1.02; }
+    .act > p, .act section > p { margin-top: 1rem; color: var(--muted); font-size: 1.125rem; } .act b { color: var(--ink); }
+    #pick { margin-top: 2rem; } legend { font-weight: 600; margin-bottom: .75rem; padding: 0; }
+    .opts { display: grid; gap: .625rem; }
+    .opt { position: relative; display: block; }
+    .opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .opt > span { display: flex; align-items: center; gap: .875rem; min-height: 3.5rem; padding: .5rem 1rem; border: 2px solid var(--line); border-radius: 1rem; font-weight: 600; }
+    .opt:hover > span { text-decoration: underline; }
+    .opt .tick { flex: none; margin-left: auto; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border: 2px solid var(--muted); border-radius: 50%; color: transparent; font-size: .8125rem; }
+    .opt input:checked + span { border-color: var(--link); background: var(--soft); } .opt input:checked + span .tick { background: var(--a-primary); border-color: var(--a-primary); color: var(--a-on-primary); }
+    .opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .how { margin-top: 1.5rem; } .how p { color: var(--muted); margin-bottom: 1rem; } .how .btn { width: 100%; } .how h2 { font: 700 1.125rem/1.4 var(--body); letter-spacing: 0; margin-bottom: .25rem; } html.js .how h2 { display: none; }
+    .js .how[hidden] { display: none; } html:not(.js) .js-only { display: none; }
+
+    .side { background: var(--soft); padding: clamp(1.5rem, 4vw, 3rem); display: grid; align-content: center; gap: 1.5rem; }
+    .side h2 { font-size: 1.5rem; }
+    .ws { background: var(--a-bg); color: var(--a-ink); border: 1px solid var(--a-line); border-radius: 1.5rem; padding: 1.25rem; } .ws > b { font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; } .ws ul { margin-top: 1rem; display: grid; gap: .75rem; } .ws li { display: flex; align-items: center; gap: .75rem; } .ws small { display: block; color: var(--a-muted); font-size: .9375rem; } .ws .you { border: 2px dashed var(--a-ink); background: none; }
+    .sees { display: grid; gap: .625rem; } .sees li { display: flex; gap: .625rem; } .sees .i { color: var(--link); margin-top: .2em; }
+    .problem { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 2rem; align-items: center; border-radius: 2rem; background: var(--page); border: 2px solid var(--btn2-line); padding: clamp(1.5rem, 4.5vw, 3.5rem); }
+    .problem p { color: var(--muted); font-size: 1.125rem; margin-top: 1rem; } .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    [data-state=valid] .problem, [data-state=expired] .card, [data-state=missing] .card, [data-state=expired] .missing, [data-state=missing] .expired { display: none; }
+    footer { border-top: 1px solid var(--line); padding-block: 1.25rem; } footer p { color: var(--muted); }
+    .sketch { background: var(--soft); border-top: 1px solid var(--line); padding-block: .75rem; } .sketch .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; } .sketch a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; } .sketch [aria-current] { font-weight: 700; color: var(--ink); }
+    @media (max-width: 52rem) { .card, .problem { grid-template-columns: 1fr; } .problem .struk { width: 11rem; grid-row: 1; } main .wrap { padding-top: .5rem; } .wrap { width: calc(100% - 2rem); } .act { padding-bottom: 2rem; } .row .btn { width: 100%; } }
+  </style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true"><symbol id="i-device-mobile" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zm5-1h2m-1 13v.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"/></symbol><symbol id="i-brand-google-play" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 3.71v16.58a.7.7 0 0 0 1.05.606l14.622-8.42a.55.55 0 0 0 0-.953L5.05 3.104A.7.7 0 0 0 4 3.711zM15 9L4.5 20.5m0-17L15 15"/></symbol><symbol id="i-device-laptop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19h18M5 7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></symbol><symbol id="i-world" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></symbol></svg>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap"><a class="brand" href="2026-12-26-redesign-c-try-it.html"><img src="../../public/imgs/logo.webp" alt="" width="40" height="40">Zherani<span class="sr"> home</span></a></div></header>
+<main id="main" tabindex="-1"><div class="wrap">
+
+  <div class="card">
+    <div class="act">
+      <h1 data-h>Join Mitchell Household on Zherani</h1>
+      <p><b>Ryan Mitchell</b> invited you to track expenses and budgets together in <b>Mitchell Household</b>.</p>
+      <fieldset id="pick" class="js-only"><legend>What are you using right now?</legend><div class="opts">
+        <label class="opt"><input type="radio" name="d" value="app" checked><span><svg class="i" aria-hidden="true"><use href="#i-device-mobile"/></svg>Android, and I have the app<span class="tick"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></span></label>
+        <label class="opt"><input type="radio" name="d" value="new"><span><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg>Android, no app yet<span class="tick"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></span></label>
+        <label class="opt"><input type="radio" name="d" value="web"><span><svg class="i" aria-hidden="true"><use href="#i-device-laptop"/></svg>iPhone or computer<span class="tick"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></span></label>
+      </div></fieldset>
+      <div id="answer" aria-live="polite">
+        <div class="how" data-d="app"><h2>Have the app?</h2><p>This opens the invite straight in Zherani.</p><a class="btn" id="open-in-app" href="zherani://app/workspaces/join/?token=demo"><svg class="i" aria-hidden="true"><use href="#i-device-mobile"/></svg>Open in Zherani</a></div>
+        <div class="how" data-d="new"><h2>New to Zherani?</h2><p>Install it first, then come back and tap this invite link again.</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg><span>Get it on Google Play<span class="sr"> (opens in a new tab)</span></span></a></div>
+        <div class="how" data-d="web"><h2>On a computer or iPhone?</h2><p>Nothing to install. It's the same Zherani, in your browser.</p><a class="btn" id="use-web-version" href="https://app.zherani.my.id/app/workspaces/join/?token=demo"><svg class="i" aria-hidden="true"><use href="#i-world"/></svg>Continue in browser</a></div>
+      </div>
+    </div>
+    <div class="side">
+      <h2>What you're joining</h2>
+      <div class="ws"><b>Mitchell Household</b><ul><li><span class="av r" aria-hidden="true">RM</span><span>Ryan Mitchell<small>Invited you</small></span></li><li><span class="av you" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span>You<small>One tap away</small></span></li></ul></div>
+      <ul class="sees"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>See the shared expenses, budgets and accounts</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>See who added each expense, and when</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keep your own money in a separate workspace</li></ul>
+    </div>
+  </div>
+
+  <div class="problem">
+    <div>
+      <div class="expired"><h1 data-h>This invite link has expired</h1><p>This link is no longer valid. Ask the person who invited you to send you a new invite link.</p></div>
+      <div class="missing"><h1 data-h>Invite link incomplete</h1><p>This link is missing its invite code. Ask the person who invited you to send the full link again.</p></div>
+      <div class="row"><a class="btn" href="2026-12-26-redesign-c-try-it.html">Go to homepage</a><a class="btn alt" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg><span>Get it on Google Play<span class="sr"> (opens in a new tab)</span></span></a></div>
+    </div>
+    <svg focusable="false" class="struk p-oops" viewBox="-20 -36 280 296" aria-hidden="true"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="crush"><g class="aL"><path d="M62 142q-20 22-36-8" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><path d="M178 142q20 22 36-8" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 44q-2-12 10-13l34 3l40-5l30 31l-4 40l5 36l-4 34l3 30l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l5-38l-5-40l4-44z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 29v21q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 92l10 8l-6 12M168 78l-12 8M170 146l-18 8l5 18M74 152l16 8l-4 14" fill="none" stroke="#d8cbbb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 168h28" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="129" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="129" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="114" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="114" r="7" fill="#241a26"/></g></g></g><path d="M88 99l12-6M152 99l-12-6" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="mo"><path d="M108 133q4-6 8 0t8 0t8 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="133.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="140.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g><g class="ball" opacity="0"><path d="M72 152l18-28l30-8l30 10l20 26l4 30l-16 26l-34 13l-32-5l-20-22z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 124l14 18l-18 14M150 126l-8 16l22 8M80 194l22-6l4 20M168 184l-20 6l-6 26" fill="none" stroke="#d8cbbb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="107" cy="166" r="6" fill="#241a26"/><circle cx="139" cy="166" r="6" fill="#241a26"/><path d="M94 154l11-5M152 154l-11-5M112 184q3-5 6 0t6 0t6 0" fill="none" stroke="#241a26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sweat"><path d="M47 50q-17 24 0 32q17-8 0-32z" fill="#1e948a"/></g></svg>
+  </div>
+</div></main>
+<aside class="sketch" aria-label="Sketch controls, not part of the page"><div class="wrap"><span>Sketch only, page state:</span><a href="?state=valid" data-s="valid" aria-current="true">Valid invite</a><a href="?state=expired" data-s="expired">Expired</a><a href="?state=missing" data-s="missing">Missing code</a></div></aside>
+<footer><div class="wrap"><p>© Copyright 2026 Zherani. All rights reserved.</p></div></footer>
+<script>
+(() => {
+  const root = document.documentElement, all = s => [...document.querySelectorAll(s)];
+  // Sketch only. The real page gets its state from the server.
+  const st = new URLSearchParams(location.search).get('state');
+  if (st === 'expired' || st === 'missing') {
+    root.dataset.state = st;
+    document.title = (st === 'expired' ? 'Invitation expired' : 'Invite link incomplete') + ' | Zherani';
+    all('.sketch a').forEach(a => a.dataset.s === st ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }
+  // Guess the device, but always let people change it.
+  if (!/Android/i.test(navigator.userAgent)) document.querySelector('[name=d][value=web]').checked = true;
+  const draw = () => { const v = document.querySelector('[name=d]:checked').value; all('.how').forEach(h => { h.hidden = h.dataset.d !== v; }); };
+  document.querySelector('#pick').addEventListener('change', draw); draw();
+})();
+</script>
+</body>
+</html>

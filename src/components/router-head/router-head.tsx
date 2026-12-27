@@ -1,5 +1,8 @@
 import { component$ } from "@builder.io/qwik";
 import { useDocumentHead, useLocation } from "@builder.io/qwik-city";
+import { SITE_URL } from "~/components/ui/ui";
+import { currentLanguage, t } from "~/i18n/t";
+import { UI_META } from "~/types/i18n";
 
 /**
  * The RouterHead component is placed inside of the document `<head>` element.
@@ -12,18 +15,23 @@ export const RouterHead = component$(() => {
     <>
       <title>{head.title}</title>
 
-      <link rel="canonical" href={loc.url.href} />
+      <link rel="canonical" href={SITE_URL + loc.url.pathname} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="icon" type="image/x-icon" href="/imgs/logo.ico" />
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossOrigin="anonymous"
+      <meta
+        name="theme-color"
+        content="#fdf6ec"
+        media="(prefers-color-scheme: light)"
+      />
+      <meta
+        name="theme-color"
+        content="#1d2440"
+        media="(prefers-color-scheme: dark)"
       />
       <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
-        rel="stylesheet"
+        rel="icon"
+        type="image/png"
+        sizes="48x48"
+        href="/imgs/favicon-48.png"
       />
 
       <script
@@ -39,8 +47,8 @@ export const RouterHead = component$(() => {
             price: "0",
             priceCurrency: "USD",
           },
-          description:
-            "Zherani is a shared money manager. Share a budget with your partner, family or roommates, see every expense as it's added, and get a warning before you overspend.",
+          inLanguage: currentLanguage(),
+          description: t(UI_META.HOME_DESCRIPTION),
         })}
       />
 

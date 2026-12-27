@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Mitchell Household on Zherani</title>
+<meta name="description" content="Ryan Mitchell invited you to join Mitchell Household. Open Zherani to track expenses and budgets together.">
+<meta name="theme-color" content="#241a26">
+<link rel="icon" href="../../public/imgs/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --desk:#a6ddd1; --desk-line:#5fa99b; --on-desk:#241a26;
+  --paper:#fffaf2; --paper-2:#f6ecdf; --ink:#241a26; --muted:#5c4d5f; --rule:#8b7b8b;
+  --link:#0c655d; --btn:#0c655d; --on-btn:#fffaf2; --btn-hover:#084b45;
+  --printer:#241a26; --slot:#0f0911; --on-printer:#fffaf2; --printer-btn:#7dd3c0; --on-printer-btn:#241a26;
+  --slip:#ffe2a0; --on-slip:#241a26; --mark:#ffc95c; --on-mark:#241a26;
+  --olivia:#ff8d7c; --ryan:#7dd3c0; --on-chip:#241a26;
+  --warn:#a3123a; --ring:#241a26; --shade:rgb(36 26 38 / .2);
+  --sk-ink-1:#241a26; --sk-ink-2:#241a26;
+  --pad:clamp(1.25rem,6vw,4.5rem);
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#0c1424; --desk-line:#5b7399; --on-desk:#e6edfb;
+  --paper:#1b2943; --paper-2:#24355a; --ink:#edf2fd; --muted:#b9c6df; --rule:#8095ba;
+  --link:#86d3ff; --btn:#86d3ff; --on-btn:#0c1424; --btn-hover:#b5e4ff;
+  --printer:#050a14; --slot:#000; --on-printer:#edf2fd; --printer-btn:#86d3ff; --on-printer-btn:#0c1424;
+  --slip:#55431a; --on-slip:#fff3d6; --mark:#f4b63f; --on-mark:#241a26;
+  --warn:#ffa3b5; --ring:#ffd37a; --shade:rgb(0 0 0 / .45);
+  --sk-ink-1:#38b3a7; --sk-ink-2:#f0776a;
+}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:6.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 1.0625rem/1.65 Recursive,"Avenir Next","Segoe UI",system-ui,sans-serif;font-variation-settings:"MONO" 0,"CASL" 0,"CRSV" .5;overflow-wrap:break-word}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{line-height:1.12;font-weight:800;font-variation-settings:"MONO" 0,"CASL" .6,"CRSV" 0;letter-spacing:-.022em;text-wrap:balance}
+p{text-wrap:pretty}
+h2{font-size:clamp(1.75rem,1.35rem + 1.7vw,2.5rem)}
+h3{font-size:clamp(1.3rem,1.15rem + .6vw,1.6rem);letter-spacing:-.015em}
+a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:4px}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:fixed;left:1rem;top:-6rem;z-index:20;background:var(--paper);color:var(--ink);padding:.75rem 1.25rem;border-radius:.5rem}
+.skip:focus{top:1rem}
+.num{font-variation-settings:"MONO" 1,"CASL" 0,"CRSV" 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* The printer: header is the machine, its slot feeds the page. */
+.printer{position:sticky;top:0;z-index:10;background:var(--printer);color:var(--on-printer)}
+.printer::after{content:"";position:absolute;left:50%;top:100%;translate:-50% -1px;width:min(48rem,100%);height:.8rem;background:var(--printer);border-radius:0 0 .8rem .8rem;border-bottom:.3rem solid var(--slot)}
+.printer .in{max-width:80rem;margin:auto;padding:.6rem clamp(.75rem,3vw,2rem);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;justify-content:space-between}
+.printer :focus-visible{outline-color:#ffd37a}
+.brand{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;color:inherit;text-decoration:none;font-weight:800;font-size:1.25rem;font-variation-settings:"CASL" .6}
+.brand img{width:2.25rem;height:2.25rem;border-radius:.6rem}
+.printer nav{display:none}
+.printer nav ul{display:flex;gap:.25rem}
+.printer nav a{display:flex;align-items:center;min-height:44px;padding:0 .85rem;color:inherit;text-decoration:none;font-size:1rem}
+.printer nav a:hover{text-decoration:underline}
+@media (min-width:56em){.printer nav{display:block}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.65rem 1.35rem;border-radius:.65rem;border:2px solid var(--btn);background:var(--btn);color:var(--on-btn);font-weight:700;line-height:1.25;text-decoration:none;text-align:center}
+.btn:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
+.btn svg{width:1.2rem;height:1.2rem;flex:none}
+.btn.ghost{background:transparent;color:var(--link)}
+.btn.ghost:hover{background:var(--paper-2);border-color:var(--btn)}
+.printer .btn{min-height:2.75rem;padding:.4rem 1rem;background:var(--printer-btn);border-color:var(--printer-btn);color:var(--on-printer-btn)}
+.printer .btn:hover{background:#fffaf2;border-color:#fffaf2;color:#241a26}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem}
+
+/* The paper */
+.paper{position:relative;width:min(45rem,100% - 1.25rem);margin-inline:auto;background:var(--paper);padding:0 var(--pad) 1px;box-shadow:-10px 0 14px -12px var(--shade),10px 0 14px -12px var(--shade)}
+.tear{position:absolute;left:0;right:0;top:calc(100% - 1px);height:.85rem;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 0 90deg,#0000 0) 50% 0/1.7rem 100% repeat-x}
+.struk{overflow:visible}
+.struk .eye{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .struk .eye{animation:blink 3.6s 1.4s 1}
+  @keyframes blink{0%,90%,100%{transform:none}94%,95.5%{transform:scaleY(.1)}}
+  .feed{animation:feed .95s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes feed{from{transform:translateY(-22rem)}to{transform:none}}
+}
+/* receipt line: name, dots, amount */
+.line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem}
+.line>*{min-width:0}.line>.num{margin-left:auto}
+.line>.dots{flex:1 1 1rem;min-width:1rem;border-bottom:2px dotted var(--rule);translate:0 -.28em}
+.line>.num{font-weight:700}
+.foot{color:var(--on-desk);max-width:64rem;margin:4.5rem auto 0;padding:0 1.25rem 3rem}
+.foot a{color:inherit}
+.btn{min-width:0;max-width:100%;overflow-wrap:anywhere}
+h1,h2,h3{overflow-wrap:anywhere}
+@media (max-height:30em){.printer{position:static}}
+
+.paper{width:min(36rem,100% - 1.25rem);--pad:clamp(1.25rem,6vw,3rem);padding-top:2.25rem}
+.printer::after{width:min(39rem,100%)}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem}
+.top>p{font-weight:700;font-size:1.125rem;padding-bottom:.6rem}
+.top svg{width:8.5rem;flex:none;margin-bottom:-2px}
+h1{font-size:clamp(2.1rem,1.5rem + 2.8vw,3.1rem);font-weight:900;letter-spacing:-.035em;line-height:1.04;border-top:3px solid var(--ink);padding-top:1.4rem}
+.state>p.lead{margin-top:.9rem;font-size:1.125rem}
+.slipmeta{margin:.5rem 0 0;border-block:3px double var(--rule);padding:1rem 0;display:grid;gap:.35rem}
+.slipmeta .line>*{margin:0}.slipmeta dt{color:var(--muted)}.slipmeta dd{font-weight:700;text-align:right}
+h2{font-size:1.5rem;margin-top:2rem}
+.ways{margin-top:.5rem}
+.ways li{padding:1.15rem 0;border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent)}
+.ways li:last-child{border:0}
+.ways h3{font-size:1.125rem;letter-spacing:0}
+.ways p{color:var(--muted);margin:.15rem 0 .75rem}
+.btn{width:100%}.printer .btn{width:auto}
+.ways li:first-child .btn{min-height:3.75rem;font-size:1.125rem}
+.after{padding:1.5rem 0 2.5rem}
+.after h2{margin:0;font-size:1.25rem}.after p{margin-top:.4rem}
+.bad{display:grid;gap:.75rem;margin:1.75rem 0 2.5rem}
+.stamp{display:inline-block;border:4px solid var(--warn);color:var(--warn);font-weight:900;font-size:1.35rem;padding:.2rem .9rem;border-radius:.5rem;rotate:-5deg;margin:.5rem 0 1.25rem;font-variation-settings:"CASL" .6}
+.foot{text-align:center;max-width:36rem;margin-top:3rem;padding-bottom:2rem}
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+/* sketch only */
+.demo{max-width:36rem;margin:0 auto 2rem;padding:0 .75rem;color:var(--on-desk)}
+.demo fieldset{border:2px dashed var(--on-desk);border-radius:.6rem;margin:0;padding:.5rem 1rem .75rem;display:flex;flex-wrap:wrap;gap:0 1.25rem}
+.demo label{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer}
+.demo input{width:1.4rem;height:1.4rem;accent-color:var(--link);margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="printer"><div class="in" style="max-width:39rem">
+  <a class="brand" href="2026-12-26-redesign-a-receipt.html"><img src="../../public/imgs/logo.webp" width="36" height="36" alt="">Zherani<span class="vh"> home page</span></a>
+</div></header>
+
+<div class="feed">
+<main id="main" class="paper" tabindex="-1">
+  <div class="state" data-s="valid" data-title="Join Mitchell Household on Zherani">
+    <div class="top"><p>You're invited</p><svg class="struk p-together" viewBox="-20 -36 280 296" aria-hidden="true"><g class="mA"><g transform="translate(-20 67.2) scale(.72)"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL wv"><path d="M62 138q-26-4-26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="mB nota"><g transform="translate(96 72) scale(.7)"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g class="breathe"><g class="aR wv"><path d="M188 154q26-4 24-38" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M111 144q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="149.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="156.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="hold"><path d="M108 168q5 15 13 18" fill="none" stroke="var(--sk-ink-1)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 180q-5 8-13 6" fill="none" stroke="var(--sk-ink-2)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="heart"><path transform="translate(122 58) scale(0.6)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g></svg></div>
+    <h1>Join <span data-name>Mitchell Household</span> on Zherani</h1>
+    <p class="lead" data-known><b>Ryan Mitchell</b> invited you to track expenses and budgets together.</p>
+    <p class="lead" data-unknown hidden>You've been invited to track expenses and budgets together in a shared workspace.</p>
+    <h2>How do you want to join?</h2>
+    <ul class="ways">
+      <li><h3>I have the app</h3><p>Opens this invite in Zherani.</p><a class="btn" id="open-in-app" href="zherani://app/workspaces/join/?token=EXAMPLE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6.500" y="2" width="11" height="20" rx="2.500"/><path d="M11 18.500h2"/></svg>Open in Zherani</a></li>
+      <li><h3>I'm on a computer or iPhone</h3><p>Nothing to install.</p><a class="btn ghost" id="use-web-version" href="https://app.zherani.my.id/app/workspaces/join/?token=EXAMPLE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c3 3 4 6 4 9.500s-1 6.500-4 9.500c-3-3-4-6-4-9.500s1-6.500 4-9.500z"/></svg>Continue in browser</a></li>
+      <li><h3>I'm new, on Android</h3><p>Install the app, then come back and tap your invite link again.</p><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a></li>
+    </ul>
+    <dl class="slipmeta" data-known>
+      <div class="line"><dt>Workspace</dt><dd class="dots" aria-hidden="true"></dd><dd>Mitchell Household</dd></div>
+      <div class="line"><dt>Invited by</dt><dd class="dots" aria-hidden="true"></dd><dd>Ryan Mitchell</dd></div>
+      <div class="line"><dt>Free plan</dt><dd class="dots" aria-hidden="true"></dd><dd class="num">$0.00</dd></div>
+    </dl>
+    <div class="after"><h2>What happens when you join</h2><p>You'll see the workspace's expenses, budgets and accounts as they're added, with who added each one and when. They'll see what you add, too.</p></div>
+  </div>
+
+  <div class="state" data-s="expired" data-title="Invite link expired | Zherani" hidden>
+    <div class="top"><p class="stamp">Expired</p><svg class="struk p-oops" viewBox="-20 -36 280 296" aria-hidden="true"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="crush"><g class="aL"><path d="M62 142q-20 22-36-8" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><path d="M178 142q20 22 36-8" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 44q-2-12 10-13l34 3l40-5l30 31l-4 40l5 36l-4 34l3 30l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l5-38l-5-40l4-44z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 29v21q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 92l10 8l-6 12M168 78l-12 8M170 146l-18 8l5 18M74 152l16 8l-4 14" fill="none" stroke="#d8cbbb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 168h28" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="129" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="129" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="114" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="114" r="7" fill="#241a26"/></g></g></g><path d="M88 99l12-6M152 99l-12-6" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="mo"><path d="M108 133q4-6 8 0t8 0t8 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="133.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="140.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g><g class="ball" opacity="0"><path d="M72 152l18-28l30-8l30 10l20 26l4 30l-16 26l-34 13l-32-5l-20-22z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 124l14 18l-18 14M150 126l-8 16l22 8M80 194l22-6l4 20M168 184l-20 6l-6 26" fill="none" stroke="#d8cbbb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="107" cy="166" r="6" fill="#241a26"/><circle cx="139" cy="166" r="6" fill="#241a26"/><path d="M94 154l11-5M152 154l-11-5M112 184q3-5 6 0t6 0t6 0" fill="none" stroke="#241a26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sweat"><path d="M47 50q-17 24 0 32q17-8 0-32z" fill="#1e948a"/></g></svg></div>
+    <h1>This invite link has expired</h1>
+    <p class="lead">Ask the person who invited you to send a new one. The old link won't work again.</p>
+    <div class="bad"><a class="btn" href="2026-12-26-redesign-a-receipt.html">Go to the Zherani home page</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a></div>
+  </div>
+
+  <div class="state" data-s="missing" data-title="Invite link incomplete | Zherani" hidden>
+    <div class="top"><p class="stamp">Incomplete</p><svg class="struk p-searching" viewBox="-20 -36 280 296" aria-hidden="true"><clipPath id="m6-skp"><rect x="86" y="-60" width="200" height="330"/></clipPath><g clip-path="url(#m6-skp)"><g class="peek"><g transform="translate(8 0) rotate(12 120 232)"><path d="M140 196V230" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="82" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M98 130q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="108.0" cy="135.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="108.0" cy="142.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="lens"><path d="M150 134l9 28" fill="none" stroke="#f2b544" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="143" cy="110" r="25" fill="#c4ece3" stroke="#241a26" stroke-width="5"/><g class="gz"><g class="look"><g class="eye"><circle cx="143" cy="110" r="11" fill="#241a26"/></g></g></g><path d="M128 104q3-8 10-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 138q24 30-18 28" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><path d="M-6 34q0-12 12-12h74q12 0 12 12v194q0 12-12 12H6q-12 0-12-12z" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 62h34M14 92h52M14 122h42M14 152h52M14 182h30" fill="none" stroke="#fffaf2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g class="grip"><path d="M100 142q-9-1-16 1M101 158q-9-1-16 1" fill="none" stroke="var(--sk-ink-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <h1>Part of this invite link is missing</h1>
+    <p class="lead">The link has no invite code, so we can't tell which workspace it's for. Ask the person who invited you to send the full link again.</p>
+    <div class="bad"><a class="btn" href="2026-12-26-redesign-a-receipt.html">Go to the Zherani home page</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.2v13.6a.8.8 0 0 0 1.2.7l11.4-6.8a.8.8 0 0 0 0-1.4L3.2.5A.8.8 0 0 0 2 1.200z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a></div>
+  </div>
+  <div class="tear" aria-hidden="true"></div>
+</main>
+<footer class="foot"><p>Zherani is a shared money manager for Android and the web. <a href="2026-12-26-redesign-a-receipt.html">See how it works</a></p></footer>
+
+<!-- Sketch only: remove when porting. The server picks the state. -->
+<section class="demo" aria-label="Sketch controls">
+  <fieldset><legend>Sketch only: preview a state</legend>
+    <label><input type="radio" name="s" value="valid" checked>Valid</label>
+    <label><input type="radio" name="s" value="unknown">Valid, no names</label>
+    <label><input type="radio" name="s" value="expired">Expired</label>
+    <label><input type="radio" name="s" value="missing">Missing code</label>
+  </fieldset>
+  <p class="vh" role="status" id="say"></p>
+</section>
+</div>
+<script>
+const show=(v,speak)=>{const k=v==='unknown'?'valid':v;
+  document.querySelectorAll('.state').forEach(e=>{e.hidden=e.dataset.s!==k;if(!e.hidden)document.title=e.dataset.title});
+  document.querySelectorAll('[data-known]').forEach(e=>e.hidden=v==='unknown');
+  document.querySelectorAll('[data-unknown]').forEach(e=>e.hidden=v!=='unknown');
+  document.querySelector('[data-s=valid] h1').textContent=v==='unknown'?'Join a shared workspace':'Join Mitchell Household on Zherani';
+  if(v==='unknown')document.title="You're invited to join a Zherani workspace";
+  if(speak)document.getElementById('say').textContent='Showing: '+document.title};
+document.querySelectorAll('[name=s]').forEach(r=>r.onchange=()=>show(r.value,1));
+const q=new URLSearchParams(location.search).get('state');const r=q&&document.querySelector(`[name=s][value="${CSS.escape(q)}"]`);if(r){r.checked=true;show(q)}
+</script>
+</body>
+</html>

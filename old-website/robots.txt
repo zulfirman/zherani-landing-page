@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-
-# Disallow admin or private paths if any
-# Disallow: /admin/
-
-# This site is a static landing page. Ensure indexing is allowed.
