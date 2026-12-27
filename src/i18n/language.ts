@@ -41,9 +41,15 @@ function browserLanguage(header?: string | null): Language | null {
     .filter(({ q }) => q > 0)
     .sort((a, b) => b.q - a.q)
     .map(({ code }) => code);
-  const match = codes.map(normalizeSupportedLanguage).find(Boolean);
-  if (match) return match;
-  return codes.some((code) => READS_INDONESIAN.includes(code)) ? "id" : null;
+  return (
+    codes
+      .map((code) =>
+        READS_INDONESIAN.includes(code)
+          ? "id"
+          : normalizeSupportedLanguage(code),
+      )
+      .find(Boolean) ?? null
+  );
 }
 
 export const homeUrl = (lang: Language) => (lang === "id" ? "/id/" : "/");
