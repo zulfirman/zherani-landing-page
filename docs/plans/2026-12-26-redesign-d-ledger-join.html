@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Mitchell Household on Zherani</title>
+<meta name="description" content="Ryan Mitchell invited you to join Mitchell Household. Open Zherani to track expenses and budgets together.">
+<meta name="theme-color" content="#f3f6f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d0f23" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#f3f6f6;--ink:#2a1030;--ink-2:#5c4863;--rule:#cfc6d3;--rule-strong:#2a1030;
+  --teal-text:#00665d;--field:#00736a;--on-field:#fff;--on-field-2:#e0f5f1;
+  --plate:#e4dbe8;--bezel:#241a26;--btn:#2a1030;--btn-ink:#fff;--btn-hover:#4a2453;--focus:#00665d;
+  --sk-ink-1:#241a26;--sk-ink-2:#241a26;
+  --font:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(1.25rem,4vw,4rem);--gap:clamp(1.5rem,3vw,3rem);
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#1d0f23;--ink:#f4edf6;--ink-2:#c9b9cf;--rule:#4b3753;--rule-strong:#f4edf6;
+  --teal-text:#7dd3c0;--field:#7dd3c0;--on-field:#2a1030;--on-field-2:#3c2243;
+  --plate:#38233f;--bezel:#0e0611;--btn:#f4edf6;--btn-ink:#2a1030;--btn-hover:#d9c9df;--focus:#7dd3c0;
+  --sk-ink-1:#1e948a;--sk-ink-2:#e8604f;
+}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:6.5rem;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.55 var(--font)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;width:100%;height:auto}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:2px}
+main:focus{outline:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--gut);top:-6rem;z-index:20;background:var(--btn);color:var(--btn-ink);padding:.75rem 1.25rem}
+.skip:focus{top:.75rem}
+.wrap{max-width:92rem;margin-inline:auto;padding-inline:var(--gut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.7rem 1.4rem;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-weight:600;line-height:1.2;text-decoration:none;border-radius:4px}
+.btn:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--plate);border-color:var(--btn)}
+.btn svg{width:1.15em;height:1.15em;flex:none}
+.brand{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-weight:700;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none}
+.brand img{width:2.25rem;height:2.25rem;border-radius:.4rem}
+@media print{.top{position:static}}
+body{min-height:100vh}
+.wrap{max-width:72rem}
+.top .wrap{display:flex;padding-block:.9rem}
+.sheet{padding-block:clamp(1rem,4vw,3.5rem) 4rem}
+h1{font-size:clamp(2.5rem,1.2rem + 5.6vw,5.75rem);line-height:.95;letter-spacing:-.045em}
+.lead{font-size:clamp(1.125rem,1rem + .6vw,1.4rem);line-height:1.4;margin-top:1.1rem;max-width:38rem}
+/* the signature lines: they are in, you are not yet */
+.sign{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(1.5rem,3.5vw,3rem);border-top:2px solid var(--rule-strong)}
+.sign>div{padding:.8rem 0 1.1rem;min-width:0}
+.sign>div+div{border-left:1px solid var(--rule);padding-left:clamp(.9rem,3vw,2rem)}
+.sign dt{color:var(--ink-2)}
+.sign dd{font-weight:600;font-size:clamp(1.25rem,1rem + 1.3vw,2.1rem);line-height:1.15;letter-spacing:-.025em;margin-top:.25rem;overflow-wrap:anywhere}
+.sign .blank{border-bottom:2px dashed var(--ink-2);max-width:14rem;padding-bottom:.1rem}
+.act{background:var(--field);color:var(--on-field);padding:clamp(1.15rem,3vw,2.25rem)}
+.act .name{font-weight:600;font-size:clamp(1.5rem,1rem + 2vw,2.75rem);line-height:1.05;letter-spacing:-.035em;overflow-wrap:anywhere}
+.act .sub{color:var(--on-field-2);margin-top:.3rem}
+.act .opts{display:grid;gap:.75rem;margin-top:1.25rem}
+.act :focus-visible{outline-color:var(--on-field)}
+.act .btn{--btn:var(--on-field);--btn-ink:var(--field-btn-ink);--btn-hover:var(--field-hover);width:100%}
+.act .btn.line{color:var(--on-field);--btn:var(--on-field)}
+.act .btn.line:hover{background:color-mix(in srgb,var(--on-field) 14%,var(--field))}
+:root{--field-btn-ink:#2a1030;--field-hover:#e0f5f1}
+@media (prefers-color-scheme:dark){:root{--field-btn-ink:#fff;--field-hover:#4a2453}}
+.help{display:grid;gap:2.25rem;margin-top:clamp(2rem,4vw,3.25rem)}
+.help h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.025em;margin-bottom:.9rem}
+.help li{border-top:1px solid var(--rule);padding-block:.85rem}
+.help li b{display:block;font-weight:600}
+.help li span{color:var(--ink-2)}
+.stop .opts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.foot{border-top:1px solid var(--rule);padding-block:1rem 2rem;color:var(--ink-2)}
+.foot a{display:inline-flex;min-height:2.75rem;align-items:center}
+[hidden]{display:none!important}
+.sketch{background:var(--plate);font-size:1rem}
+.sketch .wrap{display:flex;flex-wrap:wrap;gap:0 .9rem;align-items:center;padding-block:.15rem}
+.sketch a{display:inline-flex;align-items:center;min-height:2.75rem;min-width:2.75rem}
+.sketch a[aria-current]{font-weight:700;text-decoration-thickness:3px}
+@media (min-width:48rem){
+  .sheet>section>.act{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,4rem);align-items:center}
+  .act .opts{margin-top:0}
+  .help{grid-template-columns:1fr 1fr;gap:0}
+  .help>div:first-child{padding-right:2.5rem}
+  .help>div+div{border-left:1px solid var(--rule);padding-left:clamp(.9rem,3vw,2rem)}
+}
+h1,h2,.btn span{overflow-wrap:anywhere;min-width:0}
+.help>div,.act>div{min-width:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- Sketch only: lets you preview each state. Leave out of the real page. -->
+<nav class="sketch" aria-label="Sketch preview states"><div class="wrap"><span>Sketch:</span>
+<a href="?state=valid" data-s="valid" aria-current="true">Valid</a><a href="?state=noname" data-s="noname">No names</a><a href="?state=expired" data-s="expired">Expired</a><a href="?state=missing" data-s="missing">Incomplete</a></div></nav>
+<header class="top"><div class="wrap"><a class="brand" href="2026-12-26-redesign-d-ledger.html"><img src="../../public/imgs/logo.webp" alt="" width="36" height="36">Zherani<span class="vh"> home</span></a></div></header>
+
+<main id="main" class="wrap sheet" tabindex="-1">
+<section id="invite" aria-labelledby="h1">
+<h1 id="h1" data-named="Join Mitchell Household">Join Mitchell Household</h1>
+<p class="lead" id="lead">Ryan Mitchell invited you to track expenses and budgets together on Zherani, a shared money manager.</p>
+<dl class="sign" id="sign">
+<div><dt>Already in</dt><dd>Ryan Mitchell</dd></div>
+<div><dt>Joining</dt><dd class="blank">You</dd></div>
+</dl>
+<div class="act" id="act">
+<div><p class="name">Everyone sees the same book</p><p class="sub">You will see everything in this workspace, and who added it.</p></div>
+<div class="opts">
+<a class="btn" id="open-in-app" href="zherani://app/workspaces/join/?token=demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Open in Zherani</span></a>
+<a class="btn line" id="use-web-version" href="https://app.zherani.my.id/app/workspaces/join/?token=demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>Continue in browser</span></a>
+<a class="btn line" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.222 7.374 1.555.812A1 1 0 0 0 0 1.726v12.548a1 1 0 0 0 1.555.914L14.222 8.626a1 1 0 0 0 0-1.252z"/></svg><span>Get it on Google Play<span class="vh"> (opens in a new tab)</span></span></a>
+</div></div>
+<div class="help">
+<div><h2>Which one do I tap?</h2><ul>
+<li><b>I have the app</b><span>Tap Open in Zherani.</span></li>
+<li><b>I&rsquo;m on Android without the app</b><span>Get it on Google Play, then come back and tap your invite link again.</span></li>
+<li><b>I&rsquo;m on an iPhone or a computer</b><span>Tap Continue in browser. It is the same Zherani.</span></li>
+</ul></div>
+<div><h2>What will we both see?</h2><ul>
+<li><b>In this workspace</b><span>Expenses, budgets and accounts, with who added each one and when.</span></li>
+<li><b>In your other workspaces</b><span>Nothing changes. Each workspace has its own accounts and members.</span></li>
+</ul></div>
+</div>
+</section>
+
+<section class="stop" id="expired" aria-labelledby="h1x" hidden>
+<h1 id="h1x">This invite link has expired</h1>
+<p class="lead">Ask the person who invited you to send a new one. They can make one from the workspace&rsquo;s share screen.</p>
+<div class="opts"><a class="btn" href="2026-12-26-redesign-d-ledger.html">Go to the homepage</a><a class="btn line" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.222 7.374 1.555.812A1 1 0 0 0 0 1.726v12.548a1 1 0 0 0 1.555.914L14.222 8.626a1 1 0 0 0 0-1.252z"/></svg><span>Get it on Google Play<span class="vh"> (opens in a new tab)</span></span></a></div>
+</section>
+
+<section class="stop" id="missing" aria-labelledby="h1m" hidden>
+<h1 id="h1m">Part of this link is missing</h1>
+<p class="lead">The invite code at the end was cut off. Ask the person who invited you to send the full link again, or copy all of it from their message.</p>
+<div class="opts"><a class="btn" href="2026-12-26-redesign-d-ledger.html">Go to the homepage</a><a class="btn line" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.222 7.374 1.555.812A1 1 0 0 0 0 1.726v12.548a1 1 0 0 0 1.555.914L14.222 8.626a1 1 0 0 0 0-1.252z"/></svg><span>Get it on Google Play<span class="vh"> (opens in a new tab)</span></span></a></div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><a href="2026-12-26-redesign-d-ledger.html">What is Zherani?</a></div></footer>
+<script>
+/* Sketch only: state preview from ?state=. The real page renders one state on the server. */
+(function(){var s=new URLSearchParams(location.search).get('state')||'valid',$=function(i){return document.getElementById(i)};
+document.querySelectorAll('[data-s]').forEach(function(a){a.dataset.s===s?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+if(s==='expired'||s==='missing'){$('invite').hidden=true;$(s).hidden=false;document.title=(s==='expired'?'Invite expired':'Invite link incomplete')+' | Zherani'}
+if(s==='noname'){$('h1').textContent='Join a shared workspace';$('lead').textContent="You've been invited to track expenses and budgets together on Zherani, a shared money manager.";$('sign').hidden=true;$('act').style.marginTop='2rem';document.title='Join a shared workspace on Zherani'}
+})();
+</script>
+</body>
+</html>

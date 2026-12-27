@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zherani: shared money manager for couples, families and roommates</title>
+<meta name="description" content="Share one budget with your partner, family or roommates. Everyone sees each expense when it's logged, and Zherani warns you before a category goes over.">
+<meta name="theme-color" content="#8fdccb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b6660" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../public/imgs/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#fffaf2; --ink:#241a26;           /* never change: the mascots, bubbles and calendar leaves are paper */
+  --page:#fdf6ec; --text:#241a26; --line:#241a26; --focus:#241a26;
+  --mint:#8fdccb; --mint-soft:#d3f0e8; --teal:#0f6d66; --coral:#ff9583; --gold:#f8c757; --gold-deep:#f4b63f; --sky:#b9e0e8; --blush:#ffdcd2;
+  --hill:#1e948a; --cloud:#fffaf2; --hill-2:#5cbfae; --sun:#f8c757; --ray:#f4b63f; --rain:#eefafc; --water:#3f8fb0;
+  --btn:#0f6d66; --btn-t:#fff; --btn-h:#0a504b;
+  --limb-1:#241a26; --limb-2:#241a26;
+  --display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gap:clamp(.75rem,1.6vw,1.375rem); --pad:clamp(1.25rem,3vw,2.75rem); --g:5.5rem; --r:1.375rem;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#1d2440; --text:#fbeee0; --line:#090a12; --focus:#fbeee0;
+  --mint:#1b6660; --mint-soft:#2d3d63; --teal:#0d4247; --coral:#8f3f38; --gold:#524077; --gold-deep:#8d6720; --sky:#2b4c78; --blush:#5a3450;
+  --hill:#0e4448; --cloud:#8aa9cf; --hill-2:#175a58; --sun:#fbeed0; --ray:#604a8b; --rain:#5f8cc4; --water:#163256;
+  --btn:#f8c757; --btn-t:#241a26; --btn-h:#ffdc8c;
+  --limb-1:#090a12; --limb-2:#090a12;
+}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--page);color:var(--text);font:500 1.0625rem/1.6 var(--body);overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4,.big{font-family:var(--display);font-weight:400;line-height:1.04;text-wrap:balance;letter-spacing:-.005em}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+a:hover{text-decoration-thickness:4px}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:.5rem}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:1rem;top:-6rem;z-index:99;background:var(--paper);color:var(--ink);border:4px solid var(--ink);padding:.75rem 1.25rem;border-radius:.75rem;font-weight:700}
+.skip:focus{top:1rem}
+.ic{width:1.3em;height:1.3em;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.6rem 1.4rem;border:4px solid var(--line);border-radius:1rem;background:var(--btn);color:var(--btn-t);font:700 1.0625rem/1.2 var(--body);text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:var(--btn-h)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn.alt:hover{background:#ffe3a3}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem}
+.brand{display:inline-flex;align-items:center;gap:.6rem;font:400 1.5rem/1 var(--display);text-decoration:none;min-height:2.75rem}
+.brand img{width:2.6rem;height:2.6rem;border-radius:.7rem;border:3px solid var(--line)}
+
+/* mascots */
+.mas{flex:none;width:var(--m,15rem);max-width:100%;position:relative;z-index:3}
+.mas>.struk{width:100%;height:auto}
+.struk{--sk-ink-1:var(--limb-1);--sk-ink-2:var(--limb-2)}
+
+/* speech: always paper, so it reads the same day and night */
+.say{position:relative;z-index:4;width:fit-content;max-width:17rem;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:1.4rem;padding:.7rem 1.1rem;font-weight:700;line-height:1.35;margin-bottom:1.5rem}
+.say::after{content:"";position:absolute;top:100%;left:22%;width:36px;height:27px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 27'%3E%3Cpath d='M3 0L9 24L33 0' fill='%23fffaf2' stroke='%23241a26' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat}
+.say.r::after{left:auto;right:22%;transform:scaleX(-1)}
+
+/* phone */
+.phone{flex:none;width:var(--w,16.5rem);max-width:100%;background:var(--ink);border-radius:2.3rem;padding:8px;position:relative}
+.screen{border-radius:1.85rem;overflow:hidden;background:#fcf7f4}
+.screen img{width:100%;height:auto}
+.bar9{display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 20px;font:700 11px/1 var(--body);color:var(--ink);position:relative}
+.bar9 i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--ink)}
+.bar9 svg{width:24px;height:13px}
+.crop{position:relative;overflow:hidden}
+.screen .crop img,.crop img{position:absolute;max-width:none;height:auto}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (forced-colors:active){.say::after{display:none}}
+
+/* header */
+.top{position:sticky;top:0;z-index:50;background:var(--page);border-bottom:5px solid var(--line)}
+.top>div{max-width:84rem;margin:auto;padding:.6rem var(--pad);display:flex;align-items:center;gap:.5rem 1.5rem}
+.top nav{margin-left:auto}
+.top nav ul{display:flex;gap:.25rem}
+.top nav a{display:flex;justify-content:center;min-width:2.75rem;align-items:center;min-height:2.75rem;padding:0 .9rem;font-weight:700;text-decoration:none;border-radius:.75rem}
+.top nav a:hover{text-decoration:underline;text-decoration-thickness:3px}
+.top .btn{min-height:2.75rem;padding:.35rem 1rem;font-size:1rem}
+@media (max-width:52rem){.top nav{display:none}.top .btn{margin-left:auto}}
+
+/* cover */
+.cover{position:relative;overflow:hidden;background:var(--mint);border-bottom:5px solid var(--line);--g:clamp(5.5rem,11vw,9.5rem)}
+.cover-in{max-width:84rem;margin:auto;padding:clamp(2rem,5vw,4.5rem) var(--pad) 0;display:grid;gap:1.5rem 2rem}
+.cover-t{position:relative;z-index:4;max-width:39rem}
+.cover h1{font-size:clamp(2.75rem,6.3vw,5.75rem)}
+.cover .lead{font-size:clamp(1.125rem,1.6vw,1.3rem);margin:1.25rem 0 1.75rem;max-width:33rem}
+.cover .fine{margin-top:1rem;font-weight:700;font-size:1rem}
+.sun{position:absolute;border:5px solid var(--line);border-radius:50%;background:var(--sun);aspect-ratio:1}
+.land{position:absolute;left:0;right:0;bottom:0;width:100%}
+.land path,.art *{vector-effect:non-scaling-stroke}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--g);background:var(--gd,var(--gold-deep));border-top:5px solid var(--line);z-index:2}
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.cover .stage{align-self:end}
+.cover .phone{--w:clamp(16rem,25vw,21.5rem);margin-bottom:calc(var(--g) - .5rem);z-index:1}
+.cover .mas{--m:clamp(14rem,27vw,23.5rem);margin-left:-2.25rem;margin-bottom:calc(var(--g)*.2);z-index:3}
+@media (min-width:62rem){
+  .cover-in{grid-template-columns:minmax(0,.95fr) minmax(0,1.08fr);min-height:min(calc(100svh - 5rem),52rem);padding-right:1.5rem}
+  .cover-t{padding-bottom:calc(var(--g) + 3rem)}
+  .cover h1{font-size:clamp(2.75rem,5.7vw,5.25rem)}
+}
+/* On a phone the pair stand on the screen instead of beside it, so the app can be read. */
+@media (max-width:61.99rem){
+  .cover-in{gap:.25rem;padding-top:1.75rem}
+  .cover h1{font-size:clamp(2.4rem,11.4vw,4rem)}
+  .cover .lead{margin:.9rem 0 1.25rem}
+}
+
+/* page of panels */
+.wrap{max-width:84rem;margin:auto;padding-inline:clamp(1rem,3vw,2.75rem)}
+.sec{padding-block:clamp(2.75rem,8vw,6.5rem) 0}
+h2{font-size:clamp(2rem,5vw,4.25rem)}
+h3{font-size:clamp(1.65rem,3.1vw,2.75rem)}
+h4{font:400 clamp(1.35rem,2.1vw,1.8rem)/1.1 var(--display);margin:0}
+.panel{position:relative;overflow:hidden;border:5px solid var(--line);border-radius:var(--r);background:var(--bg,var(--mint-soft));color:var(--text)}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.txt{position:relative;z-index:4;padding:var(--pad);min-width:0}
+.txt p:not(.leaf){margin-top:.7rem;max-width:34rem}
+.plain{margin-top:.7rem;font-weight:700;display:grid;gap:.3rem}
+.plain li{padding-left:1.5rem;position:relative}
+.plain li::before{content:"";position:absolute;left:0;top:.5em;width:.7rem;height:.7rem;border:3px solid currentColor;border-radius:50%}
+.head{display:flex;gap:1.1rem;align-items:flex-start}
+.head h3{padding-top:.15em}
+.inset{border:5px solid var(--ink);border-radius:1.1rem;overflow:hidden;background:#fcf7f4}
+.inset img{width:100%;height:auto}
+.phone{overflow:hidden}
+
+/* calendar leaf */
+.leaf{flex:none;width:4.5rem;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:.8rem;overflow:hidden;text-align:center;font:400 2.1rem/1 var(--display)}
+.leaf span:first-child{display:block;background:#ff9583;border-bottom:4px solid var(--ink);font:800 .9375rem/1 var(--body);padding:.4rem 0}
+.leaf b{display:block;font-weight:400;padding:.4rem 0 .55rem}
+
+/* the month, as leaves on a string */
+.month{display:grid;gap:1rem 3rem;align-items:end;margin-bottom:2rem}
+.month p{max-width:36rem;font-size:1.0625rem}
+.days{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem .5rem;margin-bottom:clamp(2.5rem,5vw,4rem)}
+.days a{display:flex;flex-direction:column;align-items:center;gap:.55rem;font-weight:700;text-decoration:none;text-align:center;line-height:1.25;position:relative;z-index:1;border-radius:.8rem}
+.days a:hover{text-decoration:underline;text-decoration-thickness:3px}
+.days a:hover .leaf{background:#ffe3a3}
+@media (min-width:62rem){
+  .month{grid-template-columns:1.5fr 1fr}
+  .days{grid-template-columns:repeat(6,1fr)}
+  .days::before{content:"";position:absolute;left:0;right:0;top:2.6rem;border-top:5px solid var(--line)}
+}
+
+/* 30 Nov: moving in */
+.step{font:400 1.5rem/1 var(--display);display:inline-grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border:4px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink)}
+.steps{display:grid;gap:1.4rem;margin-top:1.6rem}
+.steps li{display:flex;gap:1rem}
+.steps p{margin-top:.35rem}
+.door{--bg:var(--gold)}
+.door .stage{padding:0 var(--pad);gap:clamp(1rem,3vw,3rem);--g:4.5rem;--gd:var(--coral);height:100%}
+.doorway{position:relative;z-index:3;width:clamp(9.5rem,21vw,18.5rem);margin-bottom:1.6rem}
+.doorway>svg.art{width:100%;height:auto;position:relative;z-index:1}
+.doorway .mas{position:absolute;left:-6%;max-width:none;bottom:-4.5%;--m:112%}
+.door .inset{position:relative;z-index:3;flex:0 1 25rem;margin-block:2.5rem 1.6rem}
+@media (min-width:62rem){.setup{grid-template-columns:5fr 7fr}}
+@media (max-width:40rem){
+  .door .stage{display:grid;justify-items:center;gap:0;padding-top:1.25rem}
+  .door .inset{margin:0 0 -.75rem;order:1;width:100%;z-index:1;border-radius:1.1rem 1.1rem 0 0;border-bottom:0;margin-bottom:var(--g)}
+  .door .guest{position:relative;display:flex;align-items:flex-end;gap:.25rem;justify-content:center;width:100%;margin-bottom:-6px;z-index:3}
+  .door .guest .doorway{margin:0;width:8rem}.door .guest .say{margin:0 -.5rem 4.5rem 0;order:-1;max-width:9.5rem}
+  .door .guest .say::after{left:auto;right:18%;transform:scaleX(-1) }
+}
+
+/* 2 Dec: payday */
+.burst{--bg:var(--gold);display:grid;grid-template-columns:minmax(0,1fr)}
+.burst .rays{overflow:visible;position:absolute;left:32%;top:62%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.burst .ground{--g:5rem;--gd:var(--blush)}
+.burst .mas{--m:clamp(14rem,34vw,29rem);margin:-1.5rem auto .75rem}
+.burst .phone{--w:clamp(16rem,24vw,20rem);z-index:3;margin:0 auto}
+@media (min-width:62rem){
+  .burst{grid-template-columns:1.5fr 1fr}
+  .burst .phone{margin:3rem auto 2rem;align-self:end}.burst .mas{margin-top:-4.5rem}
+}
+
+/* 12 Dec: two places, two pots of money, a river between them */
+.trip{position:relative;overflow:hidden;background:var(--sky);border-block:5px solid var(--line);margin-block:clamp(2rem,4vw,3.5rem);--g:clamp(3.75rem,8vw,7rem)}
+.trip-in{position:relative;max-width:84rem;margin:auto;display:grid;grid-template-columns:.78fr 1.22fr;column-gap:clamp(2rem,11vw,12rem)}
+.trip .txt{grid-column:1/-1}
+.isle{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:clamp(.25rem,1.5vw,1.5rem);padding-bottom:calc(var(--g)*.42);min-width:0}
+.isle::before{content:"";position:absolute;bottom:-5px;height:var(--g);border:5px solid var(--line);z-index:0}
+.isle.home::before{right:0;left:-100vw;background:var(--hill);border-top-right-radius:2.5rem}
+.isle.away::before{left:0;right:-100vw;background:var(--gold-deep);border-top-left-radius:2.5rem}
+.isle>svg{height:auto;position:relative;z-index:1;flex:0 1 auto;min-width:0;overflow:visible}
+.pot{position:relative;z-index:3;flex:0 1 clamp(5.5rem,12vw,10.5rem);display:flex;flex-direction:column;align-items:center;min-width:0}
+.pot svg{width:100%;height:auto;overflow:visible}
+.sign{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:.6rem;font:400 clamp(1.125rem,2vw,1.6rem)/1 var(--display);padding:.45rem .7rem .5rem;margin-bottom:-.5rem;position:relative;z-index:2;white-space:nowrap}
+.house{width:clamp(7rem,19vw,17rem)}
+.tent{width:clamp(7rem,17vw,15rem)}
+.isle .mas{--m:clamp(10rem,21vw,18rem);margin:0 -1rem calc(var(--m)*-.05) -1rem;flex:0 0 auto}
+.isle.home{align-items:flex-end}
+.wet{position:absolute;left:-3rem;right:-100vw;top:0;bottom:0;z-index:0}
+.wet .rain{position:absolute;inset:0;width:100%;height:100%}
+.cloud{position:absolute;z-index:1;fill:var(--cloud);stroke:var(--line);stroke-width:5}
+.river{position:absolute;left:0;right:0;bottom:0;height:calc(var(--g)*.72);background:var(--water);border-top:5px solid var(--line);z-index:1}
+.trip .say{margin-bottom:.25rem}
+.trip .who{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;flex:0 0 auto}
+.trip .shine{position:absolute;width:clamp(4.5rem,11vw,10rem);left:4%;bottom:46%;z-index:0}
+@media (min-width:62rem){
+  .trip-in{grid-template-columns:.9fr 1.1fr;min-height:44rem;grid-template-rows:auto 1fr}
+  .trip .txt{grid-column:1;padding-right:0;padding-top:4rem}
+  .isle.home{grid-column:1;grid-row:2}.isle.away{grid-column:2;grid-row:1/3}
+  .cloud.a{width:20rem;left:2rem;top:2.5rem}.cloud.b{width:14rem;left:28rem;top:6rem}
+}
+@media (max-width:61.99rem){
+  .trip-in{grid-template-rows:auto auto}.trip .txt{padding-bottom:.5rem}
+  .cloud.a{width:7.5rem;left:.5rem;top:.5rem}.cloud.b{display:none}
+  .isle.away{padding-top:5rem}
+}
+@media (max-width:40rem){
+  .trip-in{grid-template-columns:.8fr 1.3fr;column-gap:1.5rem}
+  .tent,.house{position:absolute!important;bottom:calc(var(--g) - 5px)}.house{left:-1.5rem;width:8.5rem}.tent{display:none}
+  .isle.home{padding-left:1rem}.isle.away{gap:0;padding-right:.5rem}
+  .isle .mas{--m:9.25rem;margin-right:-1.25rem}
+  .trip .pot{flex:0 0 5.25rem}
+  .trip .who{width:7.75rem;align-items:flex-start}
+  .trip .say{width:11.5rem;max-width:none;margin:0 0 .25rem -.25rem}.isle .mas{margin-left:-1rem}
+}
+
+@media (max-width:22rem){.isle .mas{--m:8rem}.trip .who{width:6.25rem}.trip .pot{flex-basis:4.5rem}}
+
+/* 21 Dec: bills */
+.bills{--bg:var(--blush);display:grid;grid-template-columns:minmax(0,1fr)}
+.bills .ground{--g:4.5rem;--gd:var(--hill-2)}
+.bills .mas{--m:clamp(12rem,21vw,18rem);margin:0 auto .7rem}
+.bills .inset{position:relative;z-index:3;margin:0 var(--pad) var(--pad);max-width:24rem}
+@media (min-width:62rem){
+  .bills{grid-template-columns:1.25fr .8fr 1.05fr;align-items:end}
+  .bills .txt{align-self:start;padding-right:0}
+  .bills .inset{margin:var(--pad) var(--pad) var(--pad) 0}
+}
+@media (max-width:61.99rem){.bills .txt{padding-bottom:1rem}.bills .inset{margin-inline:auto;width:calc(100% - 2*var(--pad));margin-bottom:0;order:3;border-radius:1.1rem 1.1rem 0 0;border-bottom:0;max-width:22rem}.bills .ground{display:none}.bills .mas{--m:9.5rem;margin-bottom:-.75rem;z-index:4}}
+
+/* 26 Dec, morning: split screen */
+.split{--bg:var(--line);display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:var(--gap)}
+.half{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.half .stage{gap:.5rem;padding:0 1rem;--g:4.5rem}
+.shop{background:var(--coral)}.shop .stage{--gd:var(--gold)}.shop .ground{right:-6rem}
+.sofa{background:var(--sky)}.sofa .stage{--gd:var(--hill)}.sofa .ground{left:-6rem}
+.half .phone{--w:clamp(15rem,20vw,17.5rem);margin-bottom:calc(var(--g) - 3.5rem);z-index:1}
+.sofa .phone{margin-bottom:.5rem;max-height:21rem}
+.half .who{display:flex;flex-direction:column;align-items:center;position:relative;z-index:3;margin-bottom:1.1rem;min-width:0}
+.half .mas{--m:clamp(10.5rem,18vw,15.5rem)}
+.awning{display:block;width:calc(100% + 4rem);max-width:none;height:3.4rem;position:relative;z-index:1}
+@media (min-width:62rem){
+  .split{grid-template-columns:1fr 1fr}
+  .shop{margin-right:-2.75rem;padding-right:3.5rem;clip-path:polygon(0 0,100% 0,calc(100% - 5.5rem) 100%,0 100%)}
+  .sofa{margin-left:-2.75rem;padding-left:4.75rem;clip-path:polygon(calc(5.5rem + 5px) 0,100% 0,100% 100%,5px 100%)}
+  .sofa .txt{padding-left:2.5rem;padding-top:4.75rem}
+}
+@media (max-width:61.99rem){
+  .shop{clip-path:polygon(0 0,100% 0,100% calc(100% - 2.5rem),0 100%);z-index:1}
+  .sofa{margin-top:-2.5rem;padding-top:2rem;clip-path:polygon(0 calc(2.5rem + 5px),100% 5px,100% 100%,0 100%)}
+  .shop .stage{--g:6rem}.awning{height:2.4rem}
+  .half .txt{padding-bottom:.9rem}
+}
+
+/* 26 Dec, evening: the near miss */
+.miss{--bg:var(--coral);display:grid;grid-template-columns:minmax(0,1fr)}
+.table{display:grid;gap:1rem 1.5rem;padding:0 var(--pad) var(--pad);position:relative;z-index:3;align-items:end}
+.miss .who{display:flex;flex-direction:column;align-items:center}
+.miss .mas{--m:clamp(8rem,21vw,18rem)}
+.miss .mas[hidden]{display:none}
+.ask{background:var(--paper);color:var(--ink);border:5px solid var(--ink);border-radius:1.3rem;padding:1.1rem 1.25rem 1.25rem}
+.ask h4{font-size:1.65rem}
+.ask p{margin-top:.4rem;line-height:1.5}
+.meter{position:relative;height:1.75rem;border:4px solid var(--ink);border-radius:.6rem;margin:.9rem 0 .3rem;display:flex;overflow:hidden;background:#fff}
+.meter i{display:block;height:100%}
+.meter i:nth-child(1){width:75.25%;background:#1e948a}
+.meter i:nth-child(2){width:21%;background:#ff9583;border-left:4px solid #241a26}
+.meter i:nth-child(3){flex:1;background:#241a26}
+.sums{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;font-weight:700}
+.ask .btns{margin-top:1.1rem}
+.ask .btn{padding-inline:.8rem;white-space:nowrap;border-color:var(--ink);flex:1 1 9rem;background:#fffaf2;color:#241a26}
+.ask .btn:hover,.ask .btn[aria-pressed=true]{background:#ffe3a3}
+.ask .btn[aria-pressed=true]::before{content:"";width:.5rem;height:.9rem;border:solid;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.ask,.ask *{--focus:#241a26}
+.ends{margin-top:1rem;font-weight:700}
+.bud{--bg:var(--blush);display:flex;flex-direction:column}
+.bud .stage{height:26rem;align-items:flex-start;overflow:hidden;margin-top:auto}
+.bud .phone{--w:18rem}
+@media (min-width:62rem){.near{grid-template-columns:8fr 4fr}.table{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
+@media (max-width:40rem){
+  .miss .txt{padding-bottom:.9rem}
+  .miss .who{flex-direction:row;justify-content:center;gap:.25rem}
+  .miss .say{order:2;margin:0 0 3rem;max-width:9.5rem}
+  .miss .say::after{left:12%}
+  .bud .txt{padding-bottom:1rem}.bud .stage{height:auto;padding:0 var(--pad)}
+  .bud .phone{--w:100%;padding-bottom:0;border-radius:2.3rem 2.3rem 0 0}.bud .screen{border-radius:1.85rem 1.85rem 0 0}
+}
+
+/* the month so far */
+.end{--bg:var(--mint);--g:6rem;--gd:var(--hill-2)}
+.end .in{display:grid;align-items:end;grid-template-columns:minmax(0,1fr)}
+.end .mas{--m:clamp(17rem,36vw,30rem);margin:0 auto 1rem}
+.end .phone{--w:clamp(16rem,28vw,25rem);margin:0 auto;z-index:3}
+@media (min-width:62rem){
+  .end .in{grid-template-columns:1.45fr 1fr;grid-template-rows:auto auto}
+  .end .txt{grid-column:1;padding-bottom:0}
+  .end .mas{grid-column:1;grid-row:2;margin-top:-4rem}
+  .end .phone{grid-column:2;grid-row:1/3;margin:3rem auto 2.25rem;align-self:center}
+}
+
+/* Phones: a mascot standing on the screen it is talking about. */
+@media (max-width:61.99rem){
+  .on.stage,.half .stage{flex-direction:column;align-items:center}
+  .on .phone,.half .phone,.burst .phone,.end .phone{--w:min(21rem,100%);margin:0 auto;padding-bottom:0;border-radius:2.3rem 2.3rem 0 0;order:2}
+  .on .screen,.half .screen,.burst .screen,.end .screen{border-radius:1.85rem 1.85rem 0 0}
+  .on .bar9,.half .bar9,.burst .bar9,.end .bar9,.bud .bar9{height:24px}
+  .cover .mas{--m:min(15.5rem,70vw);margin:-1rem 0 calc(var(--m)*-.075);order:1}
+  .cover .phone{margin-bottom:0}.cover .ground{display:none}
+  .half .who{flex-direction:row;align-items:flex-end;margin-bottom:-.8rem;order:1}
+  .half .say{margin-bottom:3.25rem;max-width:10rem}
+  .half .mas{--m:9.5rem;margin-inline:-.75rem}
+  .shop .stage{padding-bottom:0}.half .ground,.end>.ground,.burst .ground{display:none}
+  .burst>.stand,.end .stand{padding:0 1rem}
+  .burst .mas{--m:14rem;margin:-1rem auto -1.05rem;z-index:4}
+  .end .mas{--m:15rem;margin:-1.5rem auto -1.1rem;z-index:4}
+  .burst .txt,.end .txt{padding-bottom:0}
+  .burst .phone,.end .phone{--w:calc(100% - 2rem);max-width:21rem}
+}
+
+/* cast */
+.cast{display:grid;column-gap:clamp(2rem,5vw,5rem);margin-top:1.75rem}
+.cast div{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem;border-top:4px solid var(--text);padding:.8rem 0 1rem}
+.cast dt{font:400 clamp(1.4rem,2.6vw,2.1rem)/1.1 var(--display)}
+@media (min-width:40rem){.cast div{grid-template-columns:11.5rem minmax(0,1fr);gap:1.5rem}}
+@media (min-width:62rem){.cast{grid-template-columns:1fr 1fr}}
+.under{margin-top:.9rem;max-width:40rem;font-size:1.0625rem}
+
+/* price */
+.plans{display:grid;gap:1.5rem clamp(2rem,4vw,4rem);margin-top:1.75rem;grid-template-columns:minmax(0,1fr);align-items:start}
+.plans h3{font-size:clamp(1.4rem,2.1vw,1.8rem)}
+.plans .btns{margin-top:1.5rem}
+.plan{width:100%;border-collapse:separate;border-spacing:0;border:5px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--mint-soft)}
+.plan th,.plan td{padding:.62rem clamp(.6rem,1.6vw,1.4rem);border-top:3px solid var(--line);text-align:left;font-weight:500;vertical-align:middle;line-height:1.35}
+.plan thead th,.plan thead td{border-top:0;font:400 1.35rem/1.2 var(--display);padding-block:.8rem}
+.plan tbody th{font-weight:700}
+.tb{container-type:inline-size}
+@container (max-width:24rem){.plan th,.plan td{padding-inline:.5rem}.plan thead th{font-size:1.15rem}}
+@container (max-width:19rem){.plan{font-size:.9375rem}.plan th,.plan td{padding-inline:.4rem}.plan thead th{font-size:1.05rem}}
+@container (max-width:17rem){.plan,.plan thead,.plan tbody,.plan tr,.plan th,.plan td{display:block}.plan thead td{display:none}.plan td,.plan th{border:0}.plan tr{border-top:3px solid var(--line)}.plan tr>:last-child{border-left:0}}
+.plan tr>:last-child{background:var(--gold);border-left:5px solid var(--line);font-weight:700}
+@media (min-width:62rem){.plans{grid-template-columns:4fr 8fr}.plan th,.plan td{font-size:1.125rem}}
+
+/* reviews */
+.voices{display:grid;gap:1.5rem var(--gap);margin-top:2rem}
+.voice blockquote{position:relative;border:5px solid var(--line);border-radius:1.8rem;background:var(--bg);padding:clamp(1.35rem,2.4vw,2.1rem);font-size:1.0625rem;line-height:1.6}
+.voice .loud{font-size:clamp(1.3rem,2.1vw,1.75rem);line-height:1.4;font-weight:700}
+.voice .tail{width:46px;height:36px;margin:-5px 0 0 2.2rem;position:relative;z-index:1}
+.voice .tail path{fill:var(--bg);stroke:var(--line);stroke-width:5;stroke-linejoin:round}
+.voice figcaption{margin:.25rem 0 0 2.2rem;font-weight:500}
+.voice figcaption b{display:block;font-weight:800;font-size:1.125rem}
+@media (min-width:62rem){.voices{grid-template-columns:repeat(12,1fr);align-items:end}.v1{grid-column:1/8}.v2{grid-column:8/13}.v3{grid-column:1/6}.v4{grid-column:6/13}.v3,.v4{align-self:start}}
+.more{display:flex;flex-wrap:wrap;gap:.25rem 2rem;margin-top:1.75rem;font-weight:700}
+.more a,.foot a{display:inline-flex;min-width:2.75rem;align-items:center;min-height:2.75rem}
+
+/* faq */
+.faq details{border-bottom:4px solid var(--text)}
+.faq details:first-child{border-top:4px solid var(--text)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.25rem;padding:.65rem .25rem;font-weight:800;font-size:1.125rem;line-height:1.35;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{text-decoration:underline;text-decoration-thickness:3px}
+.faq summary svg{width:1.6rem;flex:none}
+.faq details[open] summary .v{display:none}
+.faq details p{padding:0 .25rem 1.4rem;max-width:42rem}
+.faq{margin-top:1.75rem}
+@media (min-width:62rem){.ask-q{display:grid;grid-template-columns:4fr 8fr;gap:0 clamp(2rem,4vw,4rem);align-items:start}.ask-q .faq{margin-top:.5rem}.ask-q h2{font-size:3.25rem}}
+
+/* 1 Jan */
+.nov{position:relative;overflow:hidden;background:#0b3f42;color:#fffaf2;border-block:5px solid var(--line);margin-top:clamp(4rem,9vw,8rem);--focus:#fffaf2;--g:clamp(5rem,9vw,8rem);--gd:#6d4570;--sun:#fbeed0;--limb-1:#090a12;--limb-2:#090a12}
+@media (prefers-color-scheme:dark){.nov{--gd:#523357}}
+.nov .land{height:60%}
+.nov-in{position:relative;max-width:84rem;margin:auto;padding:clamp(3rem,6vw,5.5rem) var(--pad) 0;display:grid;gap:1.5rem 2rem;align-items:end}
+.nov h2{font-size:clamp(2.75rem,6.6vw,6rem)}
+.nov .t{position:relative;z-index:4;max-width:38rem}
+.nov .t p:not(.leaf){font-size:1.1875rem;margin:1.1rem 0 1.6rem;max-width:30rem}
+.nov .leaf{margin-bottom:1.25rem}
+.nov .btn:not(.alt){background:#f8c757;color:#241a26}
+.nov .btn:not(.alt):hover{background:#ffdc8c}
+.nov .t .fine{font-size:1rem;margin:1rem 0 0;font-weight:700}
+.nov .mas{--m:clamp(18rem,40vw,34rem);margin:0 auto calc(var(--g)*.2)}
+@media (min-width:62rem){.nov-in{grid-template-columns:1fr 1fr}.nov .t{padding-bottom:calc(var(--g) + 3.5rem)}}
+
+.foot{max-width:84rem;margin:auto;padding:2.5rem clamp(1rem,3vw,2.75rem) 3rem;display:grid;gap:1.75rem 3rem}
+.foot h2{font:800 1.0625rem/1.3 var(--body)}
+.foot a:not(.brand){font-weight:500}
+.foot small{font-size:1rem;display:block;max-width:26rem;margin-top:.75rem}
+@media (min-width:48rem){.foot{grid-template-columns:1.6fr 1fr 1fr 1fr}}
+@media (max-width:47.99rem){.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
+@media (max-width:21rem){.foot{grid-template-columns:1fr}}
+/* phones: text runs under the date, not beside it */
+@media (max-width:40rem){
+  .head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1rem;align-items:center}
+  .head>div{display:contents}.head>div>:not(h3){grid-column:1/-1}.head h3{padding:0}
+  .btns:not(#choose) .btn{flex:1 1 100%}
+  .btns{gap:.6rem}.leaf{width:4rem;font-size:1.8rem}
+  .cover .sun{top:auto!important;bottom:18rem;right:4%!important;width:9.5rem!important}
+  .cover .land{height:20rem!important}
+}
+@media (max-width:40rem){.nov .sun{width:4.5rem!important;top:2.5rem!important}}
+@media (max-width:24rem){.top>div{padding-inline:1rem}.top .btn{padding-inline:.7rem;font-size:.9375rem;white-space:nowrap;gap:.35rem}.top .brand{font-size:1.3rem;gap:.4rem}}
+/* tight on phones */
+@media (max-width:40rem){
+  .sec{padding-top:2.1rem}
+  .cover .mas{margin-top:-3rem}.cover .sun{bottom:15.5rem!important}
+  .days{margin-bottom:1.5rem}
+  .panel .txt{padding-bottom:.6rem}.setup>:first-child .txt{padding-bottom:1.1rem}
+  .steps{gap:.9rem;margin-top:1rem}.steps p{margin-top:.1rem}.txt p:not(.leaf){margin-top:.5rem}
+  .door .stage{padding-top:.9rem}.door .inset{margin-bottom:0}.door .ground{display:none}
+  .burst .mas{margin-top:-3.25rem}.end .mas{margin-top:-2.75rem}.bills .mas{margin-top:-1.25rem}
+  .isle.away{padding-top:2.25rem}.trip{margin-block:1.25rem}.cloud.a{top:-1rem;left:auto;right:.25rem;width:6rem}
+  .half .say{margin-bottom:2.75rem}.half .mas{--m:8.75rem;margin-top:-1rem}.sofa .phone{max-height:16.25rem}
+  .miss .who{margin-block:-.75rem -.5rem}.ask .btn{flex:1 1 auto;padding-inline:.45rem;font-size:1rem;gap:.4rem}.ask{padding:1rem}
+  .bud .phone{max-height:14.25rem}
+  .cast{margin-top:1.1rem}.cast div{padding:.55rem 0 .7rem}
+  .voices{gap:1.1rem;margin-top:1.4rem}.voice blockquote{padding:1.05rem 1.2rem}.voice figcaption{margin:-1.6rem 0 0 5.75rem}.voice figcaption{font-size:.9375rem}.voice figcaption b{display:inline;font-size:1.0625rem}.voice b::after{content:","}.more{margin-top:1.1rem}
+  .plans,.faq{margin-top:1.1rem}
+  .nov{margin-top:2.25rem}.nov .sun{top:auto!important;bottom:14rem;right:auto!important;left:5%}.nov .land{height:11rem}.nov-in{padding-top:2rem}.nov .mas{margin-top:-2rem;--m:16rem}.nov .t p:not(.leaf){margin:.7rem 0 1.1rem}.nov .t .fine{margin:.8rem 0 0}
+  .nov .t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1rem;align-items:center}.nov .leaf{margin:0}.nov .t>:not(.leaf,h2){grid-column:1/-1}.nov h2{font-size:2.3rem}
+  .foot{padding-block:1.5rem 2rem;gap:1rem 1.5rem}.foot nav:nth-of-type(1){grid-row:2/4}.foot nav:nth-of-type(3){grid-column:2}
+}
+@media (min-width:23rem) and (max-width:61.99rem){.days{grid-template-columns:repeat(6,1fr);gap:.25rem}.days .leaf{width:100%;max-width:3.4rem;font-size:1.6rem}.days .leaf span:first-child{font-size:.875rem;padding:.3rem 0}.days a{font-size:.9375rem}}
+/* Large text on a small screen. Container queries in rem follow the reader's text size; media queries do not. */
+.top,main,footer{container-type:inline-size}
+@container (max-width:17.5rem){
+  *{overflow-wrap:anywhere}
+  .top>div{gap:.5rem;padding-inline:.5rem!important}.top .brand{font-size:0;gap:0}.top .btn{white-space:normal;padding-inline:.5rem}
+  h1.big1,.cover h1{font-size:1.75rem}h2,.nov h2,.ask-q h2{font-size:1.55rem}h3,h4,.ask h4,.cast dt{font-size:1.25rem}
+  .cover-in,.nov-in{padding-inline:.6rem}.txt{padding:.7rem!important}.wrap{padding-inline:.4rem}
+  .btn,.ask .btn{padding-inline:.5rem;white-space:normal;flex:1 1 100%!important}
+  .days{grid-template-columns:repeat(2,minmax(0,1fr))}.days .leaf{max-width:3.8rem}
+  .head,.nov .t{display:block!important}.leaf{margin-bottom:.6rem!important}
+  .steps li{display:block}
+  .door .guest,.half .who,.miss .who{display:flex;flex-direction:column;align-items:center}
+  .door .stage,.half .stage,.bud .stage,.table{padding-inline:.5rem}
+  .say,.door .guest .say,.half .say,.miss .say,.trip .say{width:auto;max-width:100%;margin:0 0 1.4rem;order:0;padding-inline:.7rem}
+  .trip-in{display:block}.trip .txt{padding-bottom:1rem!important}.isle.home{margin-top:0!important;padding-top:4rem}.sofar .txt,#d-sofar .txt{padding-bottom:3.5rem!important}.cover .fine{padding-bottom:1.5rem}.isle .mas{--m:5.5rem}.trip .who{width:auto;flex:0 1 auto;max-width:100%}.isle.away{flex-wrap:wrap}.cover .sun{display:none}.steps h4{font-size:1.05rem}.days a{font-size:.8rem}.trip .pot{flex-basis:3.2rem}.sign{font-size:.8rem;padding-inline:.3rem}
+  .mas{--m:7rem!important}
+  .ask{padding:.6rem}.sums{display:block}.sums span{display:block}
+  .voice blockquote{padding:.7rem}.voice figcaption{margin:.25rem 0 0}
+  .foot,.cast div{grid-template-columns:minmax(0,1fr)}.foot nav{grid-row:auto!important;grid-column:auto!important}
+  .faq summary svg{width:1rem}.voices{grid-template-columns:minmax(0,1fr)}
+}
+.sk-paused .struk,.sk-paused .struk *{animation-play-state: paused !important;}
+.struk{overflow: visible;}
+.struk g{transform-box: view-box;}
+.struk .jump,.struk .breathe,.struk .slump{transform-origin: 120px 240px;}
+.struk .lean{transform-origin: 120px 232px;}
+.struk .aL{transform-origin: 62px 138px;}
+.struk .aR,.struk .aR2,.struk .aF{transform-origin: 178px 138px;}
+.struk .eye,.struk .mouth,.struk .brow,.struk .d1,.struk .d2,.struk .d3,.struk .heart,.struk .fl,.struk .tw,.struk .badge,.struk .spin,.struk .z,.struk .gear,.struk .shL,.struk .shR{transform-box: fill-box; transform-origin: center;}
+.struk .jump{animation: sk-pop 0.7s both;}
+.struk .breathe{animation: sk-breathe 3.2s ease-in-out 0.7s 1;}
+.struk .eye{animation: sk-blink 3.6s 1s 1;}
+.struk .mouth{animation: sk-open 0.3s ease-out 0.3s both;}
+.struk .conf{animation: sk-conf 1.1s cubic-bezier(0.15, 0.8, 0.3, 1) calc(0.28s + var(--w)) both;}
+.p-love .heart{animation: sk-in 0.6s ease-out 0.15s both, sk-beat 1.3s ease-in-out 0.9s 1;}
+.p-love .lean{animation: sk-sway 2.6s ease-in-out 0.8s 1;}
+.struk .fl{animation: sk-float 2.4s ease-out calc(0.5s + var(--w, 0ms)) 1 backwards, sk-fade 0.4s calc(2.90s + var(--w, 0ms));}
+.p-together .mA{animation: sk-mA 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;}
+.p-together .mB{animation: sk-mB 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;}
+.p-together .hold{animation: sk-fade 0.15s 0.5s both;}
+.p-together .heart{animation: sk-in 0.5s ease-out 0.65s both, sk-beat 1.3s ease-in-out 1.2s 1;}
+.p-together .wv{animation: sk-pwave 2.6s ease-in-out 0.9s 1;}
+.p-reminder .bell{transform-origin: 204px 98px; animation: sk-ring 2.4s ease-in-out 0.6s 1;}
+.p-reminder .clap{animation: sk-clap 2.4s ease-in-out 0.6s 1;}
+.p-reminder .marks{animation: sk-pmark2 2.4s 0.6s 1 backwards, sk-fade 0.4s 3.00s;}
+.struk .tw{animation: sk-tw 1.8s ease-in-out calc(0.8s + var(--w, 0ms)) 1 backwards, sk-fade 0.4s calc(2.60s + var(--w, 0ms));}
+.p-reminder .jump{animation: none;}
+.p-reminder .jump{animation: sk-buzz 0.5s linear 0.6s 1 both;}
+.struk .slot{transform-box: fill-box; transform-origin: center;}
+.struk .legs{transform-origin: 120px 190px;}
+.struk .drop{transform-origin: 120px 240px;}
+.struk .crush,.struk .ball{transform-origin: 120px 226px;}
+.struk .roll{transform-origin: 120px 240px;}
+.struk .peek{transform-origin: 128px 232px;}
+.struk .seat{transform-origin: 120px 192px;}
+.struk .coins{transform-origin: 120px 240px;}
+.struk .swA{transform-origin: 100px 188px;}
+.struk .swB{transform-origin: 140px 188px;}
+.struk .curl{transform-origin: 163px 45px;}
+.struk .stamp{transform-origin: 120px 163px;}
+.struk .hit{transform-origin: 120px 240px;}
+.struk .bang{transform-origin: 120px 163px;}
+.struk .bar{transform-origin: 120px 240px;}
+.p-report .bar{animation: sk-bar 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) var(--w) both;}
+.p-report .climb{animation: sk-climb 1.7s 0.15s both;}
+.struk .sq{transform-origin: 120px 240px;}
+.p-report .sq{animation: sk-sq 1.7s 0.15s both;}
+.struk .arch{transform-origin: 88px 30px;}
+.struk .key{transform-origin: 136px 162px;}
+.struk .snap{transform-origin: 120px 240px;}
+.struk .hole{transform-box: fill-box; transform-origin: center;}
+.struk .aS,.struk .aK{transform-origin: 178px 140px;}
+.p-salute .jump{animation: sk-snap 0.45s both;}
+.p-salute .aS{animation: sk-sal 0.4s ease-out 0.25s both;}
+.p-salute .lean{animation: sk-nod 2.4s ease-in-out 0.9s 1;}
+.p-salute .marks{animation: sk-flash 0.5s ease-in-out 0.6s 2 backwards, sk-fade 0.4s 1.60s;}
+.struk .kh{transform-box: fill-box; transform-origin: center; animation: sk-blow 2.2s ease-out calc(0.75s + var(--w, 0ms)) 1 backwards, sk-fade 0.4s calc(2.95s + var(--w, 0ms));}
+.p-worried .jump{animation: sk-shy 0.5s ease-out both;}
+.struk .wrA,.struk .wrB{transform-origin: 120px 164px;}
+.p-worried .wrA{animation: sk-wrA 1.3s ease-in-out 0.5s 2;}
+.p-worried .wrB{animation: sk-wrB 1.3s ease-in-out 0.5s 2;}
+.p-worried .look{animation: sk-dart 3.4s ease-in-out 0.6s 1;}
+.p-worried .sweat{animation: sk-sweat 2.6s ease-in 0.8s 1 backwards, sk-fade 0.4s 3.40s;}
+.struk .aW{transform-origin: 62px 138px;}
+.struk .tick{transform-origin: 104px 166px;}
+.p-coffee .aR,.p-umbrella .aR{animation: sk-rise 0.5s ease-out both;}
+.p-coffee .aR2{animation: sk-sip 3.4s ease-in-out 0.9s 1;}
+.struk .stm{animation: sk-steam 2.4s ease-in-out calc(0.5s + var(--w, 0ms)) 1 backwards, sk-fade 0.4s calc(2.90s + var(--w, 0ms));}
+.struk .bag{transform-origin: 200px 170px;}
+.struk .brl{transform-origin: 204px 112px;}
+.p-umbrella .brl{animation: sk-brl 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s both;}
+.p-umbrella .lean{animation: sk-sway 2.8s ease-in-out 1s 1;}
+.struk .dr{animation: sk-rain 1.5s ease-in calc(0.7s + var(--w, 0ms)) 1 backwards, sk-fade 0.4s calc(2.20s + var(--w, 0ms));}
+.struk .hat{transform-origin: 104px 33px;}
+.nota .aL{transform-origin: 54px 154px;}
+.nota .aR,.nota .aR2,.nota .aC,.nota .pad{transform-origin: 188px 154px;}
+.nota .pad{transform-origin: 54px 154px;}
+.nota .fold{transform-origin: 74px 87px;}
+.p-partnerIdle .jump{animation: none;}
+.p-partnerIdle .lean{animation: sk-shift 4.20s ease-in-out 0.4s 1;}
+.p-partnerIdle .fold{animation: sk-flick 4.20s ease-in-out 0.4s 1;}
+.p-partnerIdle .look{animation: sk-look 3.60s ease-in-out 1s 1;}
+.nota .fa{transform-origin: 207px 142.5px;}
+.nota .look{transform-origin: 121px 134px;}
+.nota .stL{transform-origin: 100px 196px;}
+.nota .stR{transform-origin: 140px 196px;}
+.p-partnerHello .jump{animation: sk-nhWalk 0.66s both;}
+.p-partnerHello .stR{animation: sk-nhStep 0.33s ease-in-out both;}
+.p-partnerHello .stL{animation: sk-nhStep 0.33s ease-in-out 0.33s both;}
+.p-partnerHello .lean{animation: sk-nhLean 2.8s ease-in-out 0.6s both;}
+.p-partnerHello .fold{animation: sk-nhHair 2.8s ease-in-out 0.66s both;}
+.p-partnerHello .aR{animation: sk-nhArm 1.7s ease-in-out both;}
+.p-partnerHello .fa{animation: sk-nhWave 2.05s ease-in-out 1.24s both;}
+.p-partnerHello .look{animation: sk-nhLook 1.5s ease-in-out both;}
+.p-partnerHello .ms{animation: sk-nhCalm 1.36s linear both;}
+.p-partnerHello .mouth{animation: sk-nhGrin 0.3s ease-out 1.35s both;}
+.p-partnerHello .wk{animation: sk-nhOff 0.5s 2.3s;}
+.p-partnerHello .wa{animation: sk-nhOn 0.5s 2.3s;}
+.p-partnerHello .marks{animation: sk-flash 0.57s ease-in-out 1.6s 2 backwards, sk-fade 0.4s 2.74s;}
+.struk .pen{transform-origin: 211px 126px;}
+.p-pairCelebrate .heart{animation: sk-in 0.5s ease-out 0.7s both, sk-beat 1.4s ease-in-out 1.3s 1;}
+.p-pairHighFive .pA{animation: sk-mA 0.5s ease-out both;}
+.p-pairHighFive .pB{animation: sk-mB 0.5s ease-out both;}
+.p-pairHighFive .pA .aR{animation: sk-slapA 0.55s ease-in 0.35s both, sk-againA 1.6s ease-in-out 1.3s 1;}
+.p-pairHighFive .pB .aL{animation: sk-slapB 0.55s ease-in 0.35s both, sk-againB 1.6s ease-in-out 1.3s 1;}
+.p-pairHighFive .lean{animation: sk-bump 0.5s 0.88s, sk-bump 0.5s 2.48s;}
+.struk .clapm{transform-origin: 114px 96px;}
+.p-pairHighFive .clapm{animation: sk-clapm 0.7s ease-out 0.88s backwards, sk-clapm2 1.6s 1.3s;}
+.p-pairCelebrate .jump{animation: sk-leap 1.5s 0.1s both;}
+.p-pairCelebrate .pA .aL,.p-pairCelebrate .pB .aR{animation: sk-raise 0.5s ease-out both;}
+.p-pairCelebrate .heart{animation-delay: 1.45s, 2.1s;}
+.struk .conf{transform-box: fill-box; transform-origin: center;}
+.struk{transform-origin: 50% 93%;}
+.struk .gz,.struk .yn{transform-box: fill-box; transform-origin: center;}
+.sk-idle-glance .struk{animation: sk-gturn 1.8s ease-in-out both;}
+.sk-idle-glance .gz{animation: sk-glance 1.8s ease-in-out both;}
+.sk-idle-stretch .struk{animation: sk-stretch 1.5s ease-in-out both;}
+.sk-idle-stretch .gz{animation: sk-squeeze 1.5s ease-in-out both;}
+.sk-idle-yawn .struk{animation: sk-yawn 2.2s ease-in-out both;}
+.sk-idle-yawn .gz{animation: sk-yeyes 2.2s ease-in-out both;}
+.sk-idle-yawn .mo{animation: sk-ymo 2.2s both;}
+.sk-idle-yawn .yn{animation: sk-yopen 2.2s ease-in-out both;}
+.sk-still .struk,.sk-still .struk *{animation: none !important;}
+@keyframes sk-pop{0% { transform: none; } 18% { transform: scale(1.07, 0.9); animation-timing-function: ease-out; } 42% { transform: translateY(-12px) scale(0.96, 1.06); animation-timing-function: ease-in; } 64% { transform: scale(1.05, 0.95); } 82% { transform: scale(0.99, 1.015); } 100% { transform: none; }}
+@keyframes sk-breathe{50% { transform: scale(1.006, 0.984); }}
+@keyframes sk-blink{0%, 90%, 100% { transform: none; } 94%, 95.5% { transform: scaleY(0.1); }}
+@keyframes sk-raise{0%, 15% { transform: scaleY(-1); } 60% { transform: scaleY(1.18); } 80% { transform: scaleY(0.95); } 100% { transform: none; }}
+@keyframes sk-in{0% { transform: scale(0); } 65% { transform: scale(1.2); } 85% { transform: scale(0.95); } 100% { transform: none; }}
+@keyframes sk-open{0% { transform: scaleY(0.2); } 100% { transform: none; }}
+@keyframes sk-flash{0%, 100% { opacity: 0; } 30%, 60% { opacity: 1; }}
+@keyframes sk-look{0%, 18%, 72%, 100% { transform: none; } 26%, 40% { transform: translateX(-6px); } 48%, 62% { transform: translateX(6px); }}
+@keyframes sk-leap{0% { transform: none; } 10% { transform: scale(1.12, 0.84); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 28% { transform: translateY(-34px) scale(0.94, 1.08); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 44% { transform: scale(1.12, 0.86); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 60% { transform: translateY(-20px) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 76% { transform: scale(1.07, 0.92); } 90% { transform: scale(0.98, 1.02); } 100% { transform: none; }}
+@keyframes sk-conf{0% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; }}
+@keyframes sk-beat{0%, 45%, 100% { transform: none; } 12%, 34% { transform: scale(1.1); } 22% { transform: scale(1.01); }}
+@keyframes sk-sway{0%, 50%, 100% { transform: none; } 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); }}
+@keyframes sk-float{0% { transform: translateY(26px) scale(0.3); opacity: 0; } 30%, 65% { opacity: 1; } 50% { transform: none; } 100% { transform: translateY(-20px); opacity: 0; }}
+@keyframes sk-mA{0% { transform: translateX(-30px); }}
+@keyframes sk-mB{0% { transform: translateX(30px); }}
+@keyframes sk-fade{0% { opacity: 0; }}
+@keyframes sk-pwave{0%, 45%, 100% { transform: none; } 8%, 24% { transform: rotate(12deg); } 16%, 34% { transform: rotate(-10deg); }}
+@keyframes sk-ring{0%, 50%, 100% { transform: none; } 6%, 22%, 38% { transform: rotate(16deg); } 14%, 30%, 44% { transform: rotate(-18deg); }}
+@keyframes sk-clap{0%, 50%, 100% { transform: none; } 8%, 24%, 40% { transform: translateX(5px); } 16%, 32% { transform: translateX(-5px); }}
+@keyframes sk-pmark2{0%, 54%, 100% { opacity: 0; } 8%, 46% { opacity: 1; }}
+@keyframes sk-tw{0%, 100% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 45%, 60% { transform: none; opacity: 1; }}
+@keyframes sk-buzz{0%, 100% { transform: none; } 20%, 60% { transform: translateX(-2.5px); } 40%, 80% { transform: translateX(2.5px); }}
+@keyframes sk-sweat{0% { transform: translateY(-12px); opacity: 0; } 25%, 65% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; }}
+@keyframes sk-bar{0% { transform: scaleY(0); }}
+@keyframes sk-climb{0% { transform: translate(-148px, 20px); opacity: 0; animation-timing-function: ease-in; } 10% { opacity: 1; } 18%, 30% { transform: translate(-148px, 60px); animation-timing-function: ease-out; } 42% { transform: translate(-108px, -6px); animation-timing-function: ease-in; } 54%, 66% { transform: translate(-74px, 30px); animation-timing-function: ease-out; } 78% { transform: translate(-34px, -38px); animation-timing-function: ease-in; } 90%, 100% { transform: none; }}
+@keyframes sk-sq{0%, 17%, 36%, 53%, 72%, 89%, 100% { transform: none; } 22%, 58%, 94% { transform: scale(1.12, 0.82); } 30%, 66% { transform: scale(1.08, 0.86); }}
+@keyframes sk-snap{0% { transform: scale(1.06, 0.93); } 45% { transform: scale(0.96, 1.05); } 75% { transform: scale(1.01, 0.99); } 100% { transform: none; }}
+@keyframes sk-sal{0% { transform: rotate(95deg) scale(0.8); } 70% { transform: rotate(-7deg); } 100% { transform: none; }}
+@keyframes sk-nod{0%, 45%, 100% { transform: none; } 12% { transform: rotate(3deg); } 26% { transform: rotate(-1deg); }}
+@keyframes sk-blow{0% { transform: translate(-64px, 36px) scale(0.2); opacity: 0; } 15% { opacity: 1; } 55%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; }}
+@keyframes sk-shy{0% { transform: scale(1.02, 1.03); } 60% { transform: scale(1.02, 0.96); } 100% { transform: none; }}
+@keyframes sk-wrA{0%, 100% { transform: none; } 30% { transform: translateY(-4px); } 70% { transform: translateY(3px); }}
+@keyframes sk-wrB{0%, 100% { transform: none; } 30% { transform: translateY(3px); } 70% { transform: translateY(-4px); }}
+@keyframes sk-dart{0%, 12%, 80%, 100% { transform: none; } 20%, 38% { transform: translateX(-6px); } 48%, 68% { transform: translateX(6px); }}
+@keyframes sk-rise{0% { transform: translateY(40px) scale(0.7); opacity: 0; } 30% { opacity: 1; } 70% { transform: translateY(-5px) scale(1.04); } 100% { transform: none; }}
+@keyframes sk-sip{0%, 60%, 100% { transform: none; } 22%, 40% { transform: translateY(-6px) rotate(-7deg); }}
+@keyframes sk-steam{0% { transform: translateY(9px); opacity: 0; } 35%, 60% { opacity: 1; } 100% { transform: translateY(-9px); opacity: 0; }}
+@keyframes sk-brl{0% { transform: scale(0.25, 0.7); }}
+@keyframes sk-rain{0% { transform: translateY(-38px); opacity: 0; } 25%, 70% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; }}
+@keyframes sk-shift{0%, 70%, 100% { transform: none; } 22%, 48% { transform: translateX(-3px) rotate(-2.5deg); }}
+@keyframes sk-flick{0%, 72%, 100% { transform: none; } 79% { transform: scale(0.66); } 87% { transform: scale(1.1); } 94% { transform: scale(0.97); }}
+@keyframes sk-nhWalk{0% { transform: translateX(-50px); opacity: 0; animation-timing-function: ease-out; } 25% { transform: translate(-37px, -8px) rotate(2.5deg); opacity: 1; animation-timing-function: ease-in; } 50% { transform: translateX(-24px) scale(1.03, 0.965); animation-timing-function: ease-out; } 75% { transform: translate(-10px, -8px) rotate(-2.5deg); animation-timing-function: ease-in; } 100% { transform: none; }}
+@keyframes sk-nhStep{0%, 100% { transform: none; } 50% { transform: translate(3px, -3px) rotate(-20deg); }}
+@keyframes sk-nhLean{0%, 17%, 100% { transform: none; } 5% { transform: rotate(4.5deg); } 11% { transform: rotate(-1.6deg); } 23% { transform: rotate(2.5deg) scale(1.05, 0.92); } 31% { transform: rotate(-5.5deg) scale(0.98, 1.04); } 37%, 58% { transform: rotate(-4deg); } 47%, 69% { transform: rotate(-1.5deg); } 79% { transform: rotate(-4deg); } 91% { transform: rotate(1.2deg); }}
+@keyframes sk-nhHair{0%, 20%, 42%, 84%, 100% { transform: none; } 5% { transform: rotate(-9deg) scale(0.68); } 11% { transform: rotate(5deg) scale(1.16); } 16% { transform: scale(0.95); } 25% { transform: scale(1.1); } 31% { transform: rotate(-8deg) scale(0.7); } 37% { transform: rotate(4deg) scale(1.12); } 90% { transform: scale(0.86); } 95% { transform: scale(1.05); }}
+@keyframes sk-nhArm{0% { transform: rotate(82deg); } 19% { transform: rotate(98deg); } 39% { transform: rotate(78deg); } 52% { transform: rotate(97deg); } 62% { transform: rotate(88deg); } 73% { transform: rotate(98deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); } 88% { transform: rotate(-12deg); } 95% { transform: rotate(3deg); } 100% { transform: none; }}
+@keyframes sk-nhWave{0% { transform: rotate(6deg); } 7% { transform: rotate(13deg); } 16% { transform: rotate(-22deg); } 30% { transform: rotate(14deg); } 44% { transform: rotate(-22deg); } 58% { transform: rotate(14deg); } 72% { transform: rotate(-16deg); } 86% { transform: rotate(7deg); } 100% { transform: none; }}
+@keyframes sk-nhLook{0%, 42% { transform: translateX(6px); } 56%, 72% { transform: none; } 80%, 86% { transform: scaleY(0.12); } 94%, 100% { transform: none; }}
+@keyframes sk-nhCalm{0%, 99% { opacity: 1; } 100% { opacity: 0; }}
+@keyframes sk-nhGrin{0% { transform: scale(0.8, 0.25); opacity: 0; } 5% { opacity: 1; } 65% { transform: scale(1.08, 1.15); } 100% { transform: none; }}
+@keyframes sk-nhOff{0%, 100% { opacity: 1; } 12%, 88% { opacity: 0; }}
+@keyframes sk-nhOn{0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; }}
+@keyframes sk-slapA{0% { transform: scaleY(-0.45); } 62% { transform: scaleY(1) rotate(-24deg); } 100% { transform: none; }}
+@keyframes sk-slapB{0% { transform: scaleY(-0.35); } 62% { transform: scaleY(1) rotate(24deg); } 100% { transform: none; }}
+@keyframes sk-againA{0%, 20%, 75%, 100% { transform: none; } 52% { transform: rotate(-34deg); animation-timing-function: ease-in; }}
+@keyframes sk-againB{0%, 20%, 75%, 100% { transform: none; } 52% { transform: rotate(34deg); animation-timing-function: ease-in; }}
+@keyframes sk-bump{0%, 100% { transform: none; } 30% { transform: scale(1.04, 0.94); } 65% { transform: scale(0.98, 1.03); }}
+@keyframes sk-clapm{0% { transform: scale(0.3); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: none; opacity: 1; }}
+@keyframes sk-clapm2{0%, 15% { opacity: 1; } 30%, 72% { transform: scale(0.4); opacity: 0; } 80% { transform: scale(1.3); opacity: 1; } 100% { transform: none; opacity: 1; }}
+@keyframes sk-gturn{0%, 100% { transform: none; } 25%, 68% { transform: rotate(2deg); }}
+@keyframes sk-glance{0%, 100% { transform: none; } 22%, 68% { transform: translateX(8px); }}
+@keyframes sk-stretch{0%, 100% { transform: none; } 16% { transform: scale(1.04, 0.95); } 45%, 64% { transform: scale(0.95, 1.07); } 82% { transform: scale(1.02, 0.98); }}
+@keyframes sk-squeeze{0%, 24%, 80%, 100% { transform: none; } 42%, 66% { transform: scaleY(0.2); }}
+@keyframes sk-yawn{0%, 100% { transform: none; } 35%, 62% { transform: scale(0.98, 1.04) rotate(-2deg); } 80% { transform: scale(1.02, 0.98); }}
+@keyframes sk-yeyes{0%, 16%, 80%, 100% { transform: none; } 34%, 66% { transform: scaleY(0.18); }}
+@keyframes sk-ymo{0%, 14%, 80%, 100% { opacity: 1; } 18%, 76% { opacity: 0; }}
+@keyframes sk-yopen{0%, 13%, 81%, 100% { transform: scale(0.5, 0.15); opacity: 0; } 17%, 77% { transform: scale(0.6, 0.2); opacity: 1; } 36%, 62% { transform: none; opacity: 1; }}
+/* phones: show the Rent and Phone rows the text talks about */
+@media (max-width:40rem){.bud .stage{height:auto;min-height:0}.bud .screen img{aspect-ratio:1081/650;object-fit:cover;object-position:bottom}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div>
+  <a class="brand" href="#top"><img src="../../public/imgs/logo.webp" alt="" width="42" height="42">Zherani</a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#month">How it works</a></li>
+    <li><a href="#cast">Who it's for</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#price">Price</a></li>
+    <li><a href="#faq">Questions</a></li>
+  </ul></nav>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3.2v17.6c0 .9 1 1.4 1.7.9l13-8.8c.7-.5.7-1.4 0-1.8l-13-8.8C6 1.8 5 2.3 5 3.2z"/></svg>Google Play<span class="vh"> (opens in a new tab)</span></a>
+</div></header>
+
+<main id="main" tabindex="-1">
+<section class="cover" id="top" aria-labelledby="h1">
+  <div class="sun" aria-hidden="true" style="width:clamp(17rem,38vw,34rem);right:6%;top:9%"></div>
+  <svg class="land" style="height:46%" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" stroke="var(--line)" stroke-width="5">
+    <path d="M560 410C700 330 860 330 980 230S1300 70 1450 130V410Z" fill="var(--hill-2)"/>
+    <path d="M-10 372C240 330 460 330 700 345S1150 370 1450 260V410H-10Z" fill="var(--hill)"/>
+  </svg>
+  <div class="cover-in">
+    <div class="cover-t">
+      <h1 id="h1">Get through the month on the same page</h1>
+      <p class="lead">Zherani is a shared money manager for couples, families and roommates. Everyone sees each expense when it's logged, and you get a warning before a category goes over budget.</p>
+      <div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3.2v17.6c0 .9 1 1.4 1.7.9l13-8.8c.7-.5.7-1.4 0-1.8l-13-8.8C6 1.8 5 2.3 5 3.2z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a>
+        <a class="btn alt" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c5 5.500 5 13.500 0 19M12 2.500c-5 5.500-5 13.500 0 19"/></svg>Open in browser<span class="vh"> (opens in a new tab)</span></a></div>
+      <p class="fine">Free for two. Android app, or any browser.</p>
+    </div>
+    <div class="stage on">
+      <div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/history.webp" alt="One day in Zherani, 25 December: Ryan added $26.40 for pizza takeout under Dining Out, and Olivia added $15.80 for baking supplies under Groceries" width="1081" height="967" decoding="async" fetchpriority="high"></div></div>
+      <div class="mas"><svg focusable="false" class="struk p-together" viewBox="-20 -36 280 296" aria-hidden="true"><g class="mA"><g transform="translate(-20 67.2) scale(.72)"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL wv"><path d="M62 138q-26-4-26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="mB nota"><g transform="translate(96 72) scale(.7)"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g class="breathe"><g class="aR wv"><path d="M188 154q26-4 24-38" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M111 144q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="149.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="156.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="hold"><path d="M108 168q5 15 13 18" fill="none" stroke="var(--sk-ink-1)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 180q-5 8-13 6" fill="none" stroke="var(--sk-ink-2)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="heart"><path transform="translate(122 58) scale(0.6)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g></svg></div>
+    </div>
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+</section>
+
+<section class="sec wrap" id="month" aria-labelledby="h-month">
+  <div class="month">
+    <h2 id="h-month">Struk and Nota share their money. Here is their December.</h2>
+    <p>He's the white receipt, she's the yellow one. The screens are the real app, filled in by our demo family, the Mitchells.</p>
+  </div>
+  <nav aria-label="Days in the story"><ol class="days">
+    <li><a href="#d-setup"><span class="leaf"><span>Nov</span> <b>30</b></span>Set up</a></li>
+    <li><a href="#d-payday"><span class="leaf"><span>Dec</span> <b>2</b></span>Payday</a></li>
+    <li><a href="#d-trip"><span class="leaf"><span>Dec</span> <b>12</b></span>Trip</a></li>
+    <li><a href="#d-bills"><span class="leaf"><span>Dec</span> <b>21</b></span>Bills</a></li>
+    <li><a href="#d-coffee"><span class="leaf"><span>Dec</span> <b>26</b></span>Coffee</a></li>
+    <li><a href="#d-dinner"><span class="leaf"><span>Dec</span> <b>26</b></span>Dinner</a></li>
+  </ol></nav>
+
+  <div class="row setup" id="d-setup">
+    <div class="panel"><div class="txt">
+      <div class="head"><p class="leaf"><span>Mon</span> <b>30</b><span class="vh"> November</span></p><h3>The night before, they move in</h3></div>
+      <ol class="steps">
+        <li><span class="step" aria-hidden="true">1</span><div><h4>Create a workspace</h4><p>For the household, a trip or a business.</p></div></li>
+        <li><span class="step" aria-hidden="true">2</span><div><h4>Invite your people</h4><p>A link or an email does it. Two people on Free, up to 10 on Premium.</p></div></li>
+        <li><span class="step" aria-hidden="true">3</span><div><h4>Set limits, start logging</h4><p>A monthly limit for each category. Solo? Skip step two.</p></div></li>
+      </ol>
+    </div></div>
+    <div class="panel door"><div class="stage">
+      <div class="guest"><p class="say"><span class="vh">Nota says: </span>Got your link. Can I come in?</p>
+        <div class="doorway"><svg class="art" viewBox="0 0 230 270" aria-hidden="true" stroke="#241a26" stroke-width="5" stroke-linejoin="round"><path d="M8 268V24q0-16 16-16h182q16 0 16 16v244z" fill="#0f6d66"/><path d="M28 268V38q0-10 10-10h154q10 0 10 10v230z" fill="#5cbfae"/></svg><div class="mas"><svg focusable="false" class="struk p-partnerHello nota" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><g class="stL"><g class="legs"><path d="M100 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g></g><g class="stR"><g class="legs"><path d="M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g></g><g class="lean"><g class="breathe"><g class="aL"><path d="M54 150q-34 16-2 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><path d="M188 154Q201 152 207 142.5" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="fa"><path d="M207 142.5Q213 133 212 116" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="wk"><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g><g class="wa" opacity="0"><path d="M135 137q9-9 18 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g class="mo"><g class="ms" opacity="0"><path d="M111 144q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mouth"><path d="M108 142h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M114 156q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="151.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="158.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g><g class="marks"><path d="M222 92q9 3 12 12M202 92q-5 3-7 8" fill="none" stroke="#f2b544" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div></div></div>
+      <div class="inset"><img src="2026-12-26-redesign-b-assets/share.webp" alt="Invite to this workspace: share an invite link in any chat, or send an invite by email" width="1081" height="1085" decoding="async" loading="lazy"></div>
+      <div class="ground" aria-hidden="true"></div>
+    </div></div>
+  </div>
+
+  <div class="panel burst" id="d-payday">
+    <svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="var(--ray)"><path d="M0 0L150.0 0.0L144.9 38.8Z"/><path d="M0 0L129.9 75.0L106.1 106.1Z"/><path d="M0 0L75.0 129.9L38.8 144.9Z"/><path d="M0 0L0.0 150.0L-38.8 144.9Z"/><path d="M0 0L-75.0 129.9L-106.1 106.1Z"/><path d="M0 0L-129.9 75.0L-144.9 38.8Z"/><path d="M0 0L-150.0 0.0L-144.9 -38.8Z"/><path d="M0 0L-129.9 -75.0L-106.1 -106.1Z"/><path d="M0 0L-75.0 -129.9L-38.8 -144.9Z"/><path d="M0 0L-0.0 -150.0L38.8 -144.9Z"/><path d="M0 0L75.0 -129.9L106.1 -106.1Z"/><path d="M0 0L129.9 -75.0L144.9 -38.8Z"/></g></svg>
+    <div class="ground" aria-hidden="true"></div>
+    <div><div class="txt"><div class="head"><p class="leaf"><span>Wed</span> <b>2</b><span class="vh"> December</span></p><div><h3>Payday. They both see it land.</h3>
+      <p>Every wallet side by side, with the total on top. Move money between them, or tap one for its history.</p></div></div></div>
+      <div class="mas"><svg focusable="false" class="struk p-pairHighFive" viewBox="-20 -36 280 296" aria-hidden="true"><g class="pA"><g transform="translate(-26.4 67.2) scale(0.72)"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(0 120 232)"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><path d="M178 138Q194.8 84.0 190.8 40.0" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="pB nota"><g transform="translate(87.9 67.2) scale(0.72)"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g transform="rotate(0 121 232)"><g class="breathe"><g class="aL"><path d="M54 154Q34.4 90.0 40.4 40.0" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M188 154q20 8 18 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M90 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M108 142h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M114 156q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="151.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="158.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="clapm"><path d="M114 78V63M99 84l-10-10M129 84l10-10" fill="none" stroke="#f2b544" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div></div>
+    <div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/balances.webp" alt="Wallet balances: a total of $3,154.58 across Joint Checking, Savings, Credit Card and Cash" width="1081" height="1265" decoding="async" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section class="trip" id="d-trip" aria-labelledby="h-trip">
+  <div class="river" aria-hidden="true"></div>
+  <div class="trip-in">
+    <div class="txt"><div class="head"><p class="leaf"><span>Sat</span> <b>12</b><span class="vh"> December</span></p><div><h3 id="h-trip">The trip gets its own workspace</h3>
+      <p>Petrol and cabin go in one, rent and groceries in the other. Each has its own wallets, categories, members and currency.</p></div></div></div>
+    <div class="isle home">
+      <div class="sun shine" aria-hidden="true"></div><svg class="house" viewBox="0 0 230 220" aria-hidden="true" stroke="#241a26" stroke-width="5" stroke-linejoin="round"><path d="M160 60V18h26v66" fill="#ff9583"/><path d="M30 104h170v114H30z" fill="#fffaf2"/><path d="M8 108L115 20l107 88z" fill="#ff7d6b"/><path d="M92 218v-62q0-12 12-12h22q12 0 12 12v62z" fill="#0f6d66"/><path d="M48 130h28v28H48zM154 130h28v28h-28z" fill="#f8c757"/></svg>
+      <div class="pot"><p class="sign">Home</p><svg viewBox="0 0 140 165" aria-hidden="true" stroke="#241a26" stroke-width="5" stroke-linejoin="round"><path d="M18 34h104q12 8 12 24v84q0 20-20 20H26q-20 0-20-20V58q0-16 12-24z" fill="#eafaf6"/><g fill="#f4b63f"><rect x="14" y="141" width="38" height="15" rx="7"/><rect x="51" y="141" width="38" height="15" rx="7"/><rect x="88" y="141" width="38" height="15" rx="7"/><rect x="20" y="126" width="38" height="15" rx="7"/><rect x="57" y="126" width="38" height="15" rx="7"/><rect x="88" y="126" width="38" height="15" rx="7"/><rect x="14" y="111" width="38" height="15" rx="7"/><rect x="51" y="111" width="38" height="15" rx="7"/><rect x="86" y="111" width="38" height="15" rx="7"/><rect x="22" y="96" width="38" height="15" rx="7"/><rect x="60" y="96" width="38" height="15" rx="7"/><rect x="52" y="81" width="38" height="15" rx="7"/></g><rect x="14" y="12" width="112" height="24" rx="8" fill="#ff9583"/></svg></div>
+    </div>
+    <div class="isle away">
+      <div class="wet" aria-hidden="true"><svg class="rain" aria-hidden="true"><defs><pattern id="rn" width="150" height="150" patternUnits="userSpaceOnUse"><path d="M30 12l-8 26M102 34l-6 20M134 92l-8 26M64 78l-6 20M22 118l-6 20" stroke="var(--rain)" stroke-width="5" stroke-linecap="round"/></pattern></defs><rect width="100%" height="100%" fill="url(#rn)"/></svg><svg class="cloud a" viewBox="-4 -4 208 98" aria-hidden="true" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M34 88Q0 88 2 60T38 36Q48 0 88 6T132 30Q172 20 180 52T166 88Z"/></svg><svg class="cloud b" viewBox="-4 -4 208 98" aria-hidden="true" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M34 88Q0 88 2 60T38 36Q48 0 88 6T132 30Q172 20 180 52T166 88Z"/></svg></div><svg class="tent" viewBox="0 0 230 170" aria-hidden="true" stroke="#241a26" stroke-width="5" stroke-linejoin="round"><path d="M115 14L222 168H8z" fill="#ff7d6b"/><path d="M115 14L160 168H70z" fill="#5a2c35"/><path d="M115 14L70 168H52z" fill="#ffc2b5"/><path d="M106 2l9 12 10-12" fill="none" stroke-linecap="round"/></svg>
+      <div class="who"><p class="say"><span class="vh">Struk says: </span>I'm soaked. The grocery money is bone dry.</p><div class="mas"><svg focusable="false" class="struk p-umbrella" viewBox="-20 -36 280 296" aria-hidden="true"><g transform="translate(20 33.6) scale(.86)"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M178 138q26-4 26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="brl"><g transform="rotate(-17 204 112)"><path d="M204 122V-6" fill="none" stroke="#f2b544" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 122q0 14 11 14t11-11" fill="none" stroke="#f2b544" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M112-6q0-74 92-74t92 74q-15-13-31 0q-15-13-30 0q-16-13-31 0q-15-13-31 0q-15-13-30 0q-16-13-31 0z" fill="#ff7d6b" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M173-6q0-52 31-74q31 22 31 74" fill="none" stroke="#241a26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M110 122q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="127.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="134.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g><g class="dr" style="--w:0ms"><path d="M20 64q-9 13 0 18q9-5 0-18z" fill="#1e948a"/></g><g class="dr" style="--w:450ms"><path d="M4 128q-9 13 0 18q9-5 0-18z" fill="#1e948a"/></g><g class="dr" style="--w:250ms"><path d="M252 88q-9 13 0 18q9-5 0-18z" fill="#1e948a"/></g><g class="dr" style="--w:700ms"><path d="M238 150q-9 13 0 18q9-5 0-18z" fill="#1e948a"/></g></svg></div></div>
+      <div class="pot"><p class="sign">Trip</p><svg viewBox="0 0 140 165" aria-hidden="true" stroke="#241a26" stroke-width="5" stroke-linejoin="round"><path d="M18 34h104q12 8 12 24v84q0 20-20 20H26q-20 0-20-20V58q0-16 12-24z" fill="#eafaf6"/><g fill="#f4b63f"><rect x="14" y="141" width="38" height="15" rx="7"/><rect x="51" y="141" width="38" height="15" rx="7"/><rect x="88" y="141" width="38" height="15" rx="7"/><rect x="24" y="126" width="38" height="15" rx="7"/><rect x="62" y="126" width="38" height="15" rx="7"/></g><rect x="14" y="12" width="112" height="24" rx="8" fill="#ff9583"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-label="The rest of December">
+  <div class="panel bills" id="d-bills" style="margin-bottom:var(--gap)">
+    <div class="ground" aria-hidden="true"></div>
+    <div class="txt"><div class="head"><p class="leaf"><span>Mon</span> <b>21</b><span class="vh"> December</span></p><div><h3>No bill slips past</h3>
+      <p>Electricity is due in a week, so today comes the reminder. List the month's bills and mark each one paid. Fixed amounts, like rent or salary, can be added automatically on their date.</p></div></div></div>
+    <div class="mas"><svg focusable="false" class="struk p-reminder" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(-3 120 232)"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M178 138q26-4 26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="bell"><g transform="translate(208 75) rotate(14) scale(.85)"><g class="clap"><circle cx="0" cy="22" r="6" fill="#d9951f"/></g><path d="M-22 18q7-7 7-22a15 15 0 0 1 30 0q0 15 7 22z" fill="#f2b544"/><circle cx="0" cy="-21" r="4" fill="#f2b544"/></g></g></g></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g><g class="marks"><path d="M190 38q5-6 12-7M232 50q5 8 3 18" fill="none" stroke="#1e948a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="inset"><img src="2026-12-26-redesign-b-assets/bills.webp" alt="Monthly bills for December 2026: $125.00 left to pay. Electric and gas is due next, on 28 December, with a Pay button" width="1081" height="1107" decoding="async" loading="lazy"></div>
+  </div>
+
+  <div class="panel split" id="d-coffee">
+    <div class="half shop">
+      <svg class="awning" viewBox="0 0 640 54" preserveAspectRatio="none" aria-hidden="true"><path d="M0 -6V34q0 16 32 16t32 -16V-6z" fill="#1e948a" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M64 -6V34q0 16 32 16t32 -16V-6z" fill="#fffaf2" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M128 -6V34q0 16 32 16t32 -16V-6z" fill="#1e948a" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M192 -6V34q0 16 32 16t32 -16V-6z" fill="#fffaf2" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M256 -6V34q0 16 32 16t32 -16V-6z" fill="#1e948a" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M320 -6V34q0 16 32 16t32 -16V-6z" fill="#fffaf2" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M384 -6V34q0 16 32 16t32 -16V-6z" fill="#1e948a" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M448 -6V34q0 16 32 16t32 -16V-6z" fill="#fffaf2" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M512 -6V34q0 16 32 16t32 -16V-6z" fill="#1e948a" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M576 -6V34q0 16 32 16t32 -16V-6z" fill="#fffaf2" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+      <div class="txt"><div class="head"><p class="leaf"><span>Sat</span> <b>26</b><span class="vh"> December</span></p><div><h3>One of them buys coffee</h3>
+        <p>Wallet, category, amount, save. It's logged before the cup is cool enough to drink.</p></div></div></div>
+      <div class="stage">
+        <div class="who"><p class="say"><span class="vh">Struk says: </span>Coffee, $5.50. Logged.</p><div class="mas"><svg focusable="false" class="struk p-coffee" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M178 138q26 2 27-20" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 82q18-2 16 12t-18 12" fill="none" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 72h40l-3 36q-1 8-8 8h-18q-7 0-8-8z" fill="#ff7d6b" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 86h36" fill="none" stroke="#fffaf2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="stm"><path d="M198 58q-7-8 0-15t0-15" fill="none" stroke="#1e948a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="stm" style="--w:500ms"><path d="M214 58q-7-8 0-15t0-15" fill="none" stroke="#1e948a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M110 122q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="127.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="134.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></svg></div></div>
+        <div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/transactions.webp" alt="Adding an expense: the Credit Card wallet and the Coffee category are picked, and the amount is $5.50" width="1081" height="1425" decoding="async" loading="lazy"></div></div>
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="half sofa">
+      <div class="txt"><h3>The other knows about the pizza</h3>
+        <p>The activity log keeps every change, with who made it and when. Search it by item, note, amount or member.</p></div>
+      <div class="stage">
+        <div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/activity.webp" alt="Activity log: yesterday Ryan added $26.40 for Dining Out at 17:30 and Olivia added $15.80 for Groceries at 11:00" width="1081" height="1237" decoding="async" loading="lazy"></div></div>
+        <div class="who"><p class="say r"><span class="vh">Nota says: </span>$26.40 at 17:30. Any pizza left?</p><div class="mas"><svg focusable="false" class="struk p-partnerIdle nota" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g class="breathe"><g class="aL"><path d="M54 150q-34 16-2 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M188 154q20 8 18 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M111 144q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="149.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="156.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></svg></div></div>
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row near" id="d-dinner">
+    <div class="panel miss">
+      <div class="txt"><div class="head"><p class="leaf"><span>Sat</span> <b>26</b><span class="vh"> December</span></p><div><h3>Dinner would tip them over</h3>
+        <p>Eating out has $76.35 left. Dinner for two is $90. Zherani says so before the expense is saved, then leaves it to them.</p></div></div></div>
+      <div class="table">
+        <div class="who">
+          <p class="say" id="line"><span class="vh">Struk says: </span><span>But the noodle place.</span></p>
+          <div class="mas" data-p="ask"><svg focusable="false" class="struk p-worried" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(-3 120 232)"><g class="breathe"><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><path d="M88 97q7-1 12-7M152 97q-7-1-12-7" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="mo"><path d="M112 134q8-8 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="132.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="139.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="wrA"><path d="M62 138q-16 34 20 34q18-1 34-12" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="wrB"><path d="M178 138q16 34-20 34q-18-1-34-12" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g><g class="sweat"><path d="M196 52q-12 17 0 23q12-6 0-23z" fill="#1e948a"/></g></svg></div><div class="mas" data-p="save" hidden><svg focusable="false" class="struk p-salute" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL"><path d="M62 138q-22 8-20 36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M110 122q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="127.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="134.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="aS"><path d="M178 140Q222 132 212 116Q204 102 170 90" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g class="marks"><path d="M214 84l9-8M200 70l4-11" fill="none" stroke="#1e948a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div class="mas" data-p="cancel" hidden><svg focusable="false" class="struk p-love" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="119" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="119" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 104q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 104q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><path d="M110 112q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="117.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="124.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="heart"><path transform="translate(120 168) scale(1.55)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /><path d="M103 151q3-7 9-7" fill="none" stroke="#ffd3ca" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 134q-20 32 6 40q10 2 22-2M178 134q20 32-6 40q-10 2-22-2" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g class="fl"><path transform="translate(206 70) scale(0.55)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g><g class="fl" style="--w:900ms"><path transform="translate(32 92) scale(0.4)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g></svg></div>
+        </div>
+        <div class="ask" role="group" aria-labelledby="uh">
+          <h4 id="uh">Uh-oh, over budget</h4>
+          <p>This pushes the Dining Out budget over.</p>
+          <div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="sums" style="margin-top:0"><span>Makes $363.65 of a $350.00 budget</span><span>Over $13.65</span></p>
+          <div class="btns" id="choose" hidden><button class="btn" type="button" data-c="cancel" aria-pressed="false">Cancel</button><button class="btn" type="button" data-c="save" aria-pressed="false">Save anyway</button></div>
+          <div class="ends" id="ends" aria-live="polite"><p>If they save it: Dining Out is $13.65 over, and they both know tonight.</p><p>If they cancel: nothing is saved, and it's soup at home.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel bud">
+      <div class="txt"><h4>Limits you can watch fill up</h4><p>Rent is fully used, as planned. The phone bill has a dollar to spare.</p></div>
+      <div class="stage"><div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/budget.webp" alt="Monthly budget for December 2026: 87% used, with $544.65 left of $4,064.00. Rent is fully used and Phone and Internet is nearly used up" width="1081" height="1627" decoding="async" loading="lazy"></div></div></div>
+    </div>
+  </div>
+
+  <div class="panel end" id="d-sofar">
+    <div class="ground" aria-hidden="true"></div>
+    <div class="in">
+      <div class="txt"><h3>Five days left, and no surprises</h3>
+        <p>The summary compares December so far with the same days last month. (Dinner isn't in there yet.)</p>
+        <p>Free also shows spending by category, your biggest expenses and budget next to actual. Premium adds 10 more insights.</p></div>
+      <div class="mas"><svg focusable="false" class="struk p-report" viewBox="-20 -36 280 296" aria-hidden="true"><g class="bar" style="--w:0ms"><path d="M14 240v-30q0-10 10-10h44q10 0 10 10v30z" fill="#ff7d6b"/></g><g class="bar" style="--w:110ms"><path d="M88 240v-60q0-10 10-10h44q10 0 10 10v60z" fill="#f2b544"/></g><g class="bar" style="--w:220ms"><path d="M162 240v-90q0-10 10-10h44q10 0 10 10v90z" fill="#7dd3c0"/></g><g class="climb"><g transform="translate(128 8) scale(.55)"><g class="sq"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="breathe"><g class="aL"><path d="M62 138q-26-4-26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="aR"><g class="aR2"><path d="M178 138q26-4 26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></svg></div>
+      <div class="phone"><div class="screen"><div class="bar9" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 30 16" fill="currentColor"><path d="M16 2v12H2z"/><rect x="22" y="2" width="7" height="12" rx="1.5"/></svg></div><img src="2026-12-26-redesign-b-assets/insights.webp" alt="Month summary: spent $140.60 less than this time last month, with $3.7k income, $3.5k expenses and $156.96 net" width="1081" height="750" decoding="async" loading="lazy"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="cast" aria-labelledby="h-cast">
+  <h2 id="h-cast">Your month may have a different cast</h2>
+  <p class="under">Free covers two people per workspace. Three or more need Premium.</p>
+  <dl class="cast">
+    <div><dt>Couples</dt><dd>One budget. Both see who spent what.</dd></div>
+    <div><dt>Families</dt><dd>Everybody can see how it's going.</dd></div>
+    <div><dt>Roommates</dt><dd>Rent, utilities and groceries in the open.</dd></div>
+    <div><dt>Friends</dt><dd>A trip or a party, logged as you go.</dd></div>
+    <div><dt>Just you</dt><dd>A warning while you can still decide.</dd></div>
+    <div><dt>Freelancers</dt><dd>Client income and personal money, apart.</dd></div>
+  </dl>
+</section>
+
+<section class="sec wrap" id="reviews" aria-labelledby="h-rev">
+  <h2 id="h-rev">What people said at launch</h2>
+  <div class="voices">
+    <figure class="voice v1" style="--bg:var(--mint-soft)"><blockquote><p>… Having one place where you can both just see what's been spent takes the guesswork out of it.</p></blockquote><svg class="tail" viewBox="0 0 46 36" aria-hidden="true"><path d="M4 0L12 31L42 0"/></svg><figcaption><b>Elliot Ma</b> Launch reviewer</figcaption></figure>
+    <figure class="voice v2" style="--bg:var(--gold)"><blockquote><p>Framing this around shared workspaces rather than personal finance is the right wedge, since that's the case existing budgeting apps handle worst.</p></blockquote><svg class="tail" viewBox="0 0 46 36" aria-hidden="true"><path d="M4 0L12 31L42 0"/></svg><figcaption><b>Roberto Brogi</b> Launch reviewer</figcaption></figure>
+    <figure class="voice v3" style="--bg:var(--blush)"><blockquote><p>The real problem Zherani solves is visibility and trust in shared finances. …</p></blockquote><svg class="tail" viewBox="0 0 46 36" aria-hidden="true"><path d="M4 0L12 31L42 0"/></svg><figcaption><b>Gal Dayan</b> Launch reviewer</figcaption></figure>
+    <figure class="voice v4" style="--bg:var(--sky)"><blockquote><p>The shared workspaces concept is genuinely useful, especially for couples and families who constantly argue over whose turn it is to track the shared credit card bill. …</p></blockquote><svg class="tail" viewBox="0 0 46 36" aria-hidden="true"><path d="M4 0L12 31L42 0"/></svg><figcaption><b>Hafize</b> Launch reviewer</figcaption></figure>
+  </div>
+  <p class="more"><a href="https://www.producthunt.com/products/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">Read reviews on Product Hunt<span class="vh"> (opens in a new tab)</span></a><a href="https://fazier.com/launches/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">See Zherani on Fazier<span class="vh"> (opens in a new tab)</span></a></p>
+</section>
+
+<section class="sec wrap" id="price" aria-labelledby="h-price">
+  <h2 id="h-price">Free for two, Premium for more</h2>
+  <div class="plans">
+    <p>Both have shared workspaces, budgets, the over-budget warning and the activity log, on Android and the web.</p>
+    <div class="tb"><table role="table" class="plan"><caption class="vh">What the Free and Premium plans include</caption><thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Free</th><th role="columnheader" scope="col">Premium</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">People in a workspace</th><td role="cell">2</td><td role="cell">10</td></tr><tr role="row"><th role="rowheader" scope="row">Workspaces</th><td role="cell">2</td><td role="cell">20</td></tr><tr role="row"><th role="rowheader" scope="row">Wallets</th><td role="cell">4</td><td role="cell">50</td></tr><tr role="row"><th role="rowheader" scope="row">Transactions</th><td role="cell">Limited</td><td role="cell">No limit</td></tr><tr role="row"><th role="rowheader" scope="row">Bills</th><td role="cell">3</td><td role="cell">No limit</td></tr><tr role="row"><th role="rowheader" scope="row">Automatic transactions</th><td role="cell">1</td><td role="cell">No limit</td></tr><tr role="row"><th role="rowheader" scope="row">Insights</th><td role="cell">7</td><td role="cell">All 17</td></tr><tr role="row"><th role="rowheader" scope="row">Ads</th><td role="cell">Yes</td><td role="cell">None</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section class="sec wrap ask-q" id="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq">Questions, answered</h2>
+  <div class="faq">
+      <details><summary><span>How much does it cost?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>Zherani is free to use, with limits on transactions, people, workspaces, wallets, bills and automatic transactions. Premium raises or removes those limits, turns off ads and adds the rest of the insights. You can pay monthly or yearly, and you'll see the exact price before you subscribe. Both are subscriptions; there's no one-time purchase.</p></details>
+<details><summary><span>What is Zherani?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>A money manager built for sharing. You create a workspace, invite the people you share money with, and everyone tracks expenses, income and budgets in the same place. It works just as well on your own.</p></details>
+<details><summary><span>Is there an iPhone app?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>Not yet. On iPhone, use the web version at app.zherani.my.id in Safari or any other browser. It's the same Zherani as the Android app.</p></details>
+<details><summary><span>How does sharing a workspace work?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>Send an invite link or email from your workspace. Once someone joins, they see its expenses, budgets and wallets as they're added, including who added each one and when. The workspace owner controls who can join. A workspace holds 2 people on Free and 10 on Premium.</p></details>
+<details><summary><span>Can I keep personal and shared money separate?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>Yes. Give each its own workspace, for example one for personal spending and one for the household. Each has its own wallets, categories and members. Free includes 2 workspaces and Premium 20.</p></details>
+<details><summary><span>What happens when I go over budget?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>If an expense would push a category over its budget, Zherani shows a warning and asks you to confirm before saving it. You can still save it, but you'll know before the money is gone, not after.</p></details>
+<details><summary><span>Which currencies are supported?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>All of them. Zherani supports every currency in the world, so it works wherever you live or travel.</p></details>
+<details><summary><span>Where can I get Premium?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>On Android, subscribe in the app through Google Play, which shows the price in your local currency. On the web (including iPhone), subscribe at app.zherani.my.id with a secure checkout powered by Polar. Premium is tied to your account, so wherever you subscribe, it works on both Android and the web.</p></details>
+<details><summary><span>How is my data handled?</span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/><path class="v" d="M12 4v16"/></svg></summary><p>Workspaces are isolated from each other and you control sharing through invitations or links. Data is encrypted in transit, and you can request that your data be deleted.</p></details>
+  </div>
+</section>
+
+<section class="nov" id="download" aria-labelledby="h-nov">
+  <div class="sun" aria-hidden="true" style="width:clamp(6rem,11vw,10rem);right:7%;top:9%"></div>
+  <svg class="land" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" stroke="#090a12" stroke-width="5"><path d="M-10 372C240 330 460 340 660 320S960 240 1120 170S1370 60 1450 110V410H-10Z" fill="#0f5a5a"/></svg>
+  <div class="nov-in">
+    <div class="t"><p class="leaf"><span>Fri</span> <b>1</b><span class="vh"> January</span></p>
+      <h2 id="h-nov">Next month is yours</h2>
+      <p>Start a workspace, send one link, and run it together from day one.</p>
+      <div class="btns">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3.2v17.6c0 .9 1 1.4 1.7.9l13-8.8c.7-.5.7-1.4 0-1.8l-13-8.8C6 1.8 5 2.3 5 3.2z"/></svg>Get it on Google Play<span class="vh"> (opens in a new tab)</span></a>
+        <a class="btn alt" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c5 5.500 5 13.500 0 19M12 2.500c-5 5.500-5 13.500 0 19"/></svg>Open in browser<span class="vh"> (opens in a new tab)</span></a>
+      </div>
+      <p class="fine">Premium is monthly or yearly.</p>
+    </div>
+    <div class="mas"><svg focusable="false" class="struk p-pairCelebrate" viewBox="-20 -36 280 296" aria-hidden="true"><g class="conf" style="--x:116px;--y:50px;--w:0ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#f2b544" transform="translate(4 60) rotate(30)"/></g><g class="conf" style="--x:82px;--y:76px;--w:30ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#ff7d6b" transform="translate(38 34) rotate(-25)"/></g><g class="conf" style="--x:-116px;--y:48px;--w:60ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#1e948a" transform="translate(236 62) rotate(40)"/></g><g class="conf" style="--x:-86px;--y:74px;--w:90ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#f2b544" transform="translate(206 36) rotate(-15)"/></g><g class="conf" style="--x:120px;--y:-2px;--w:120ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#7dd3c0" transform="translate(0 112) rotate(60)"/></g><g class="conf" style="--x:-120px;--y:-2px;--w:150ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#ff7d6b" transform="translate(240 112) rotate(20)"/></g><g class="conf" style="--x:42px;--y:82px;--w:180ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#1e948a" transform="translate(78 28) rotate(15)"/></g><g class="conf" style="--x:-38px;--y:80px;--w:210ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#ff7d6b" transform="translate(158 30) rotate(70)"/></g><g class="conf" style="--x:6px;--y:72px;--w:240ms"><rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#f2b544" transform="translate(114 38) rotate(20)"/></g><g class="jump"><g class="pA"><g transform="translate(-26.4 67.2) scale(0.72)"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(0 120 232)"><g class="breathe"><g class="aL"><path d="M62 134q-28-8-24-44" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="pB nota"><g transform="translate(87.9 67.2) scale(0.72)"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g transform="rotate(0 121 232)"><g class="breathe"><g class="aR"><g class="aR2"><path d="M188 150q28-8 24-44" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M90 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 134q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M108 142h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M114 156q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="151.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="158.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><path d="M101 168q4 16 13 18" fill="none" stroke="var(--sk-ink-1)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 179q-5 9-14 7" fill="none" stroke="var(--sk-ink-2)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="heart"><path transform="translate(114 74) scale(0.6)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g></svg></div>
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+</section>
+</main>
+
+<footer><div class="foot">
+  <div><a class="brand" href="#top"><img src="../../public/imgs/logo.webp" alt="" width="42" height="42" loading="lazy">Zherani</a><small>© Copyright 2026 Zherani. All Rights Reserved.</small></div>
+  <nav aria-labelledby="f1"><h2 id="f1">On this page</h2><ul><li><a href="#top">Home</a></li><li><a href="#month">How it works</a></li><li><a href="#cast">Who it's for</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#price">Price</a></li><li><a href="#faq">Questions</a></li></ul></nav>
+  <nav aria-labelledby="f2"><h2 id="f2">Get Zherani</h2><ul><li><a href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer">Google Play<span class="vh"> (opens in a new tab)</span></a></li><li><a href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer">Open in browser<span class="vh"> (opens in a new tab)</span></a></li></ul></nav>
+  <nav aria-labelledby="f3"><h2 id="f3">Find us on</h2><ul>
+    <li><a href="https://www.producthunt.com/products/zherani-shared-money-manager/reviews/new?utm_source=badge-product_review&amp;utm_medium=badge&amp;utm_source=badge-zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">Product Hunt<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://fazier.com/launches/zherani.my.id" target="_blank" rel="noopener noreferrer">Fazier<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://www.uneed.best/tool/zherani" target="_blank" rel="noopener noreferrer">Uneed<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a href="https://www.launchpact.io/p/zherani" target="_blank" rel="noopener noreferrer">LaunchPact<span class="vh"> (opens in a new tab)</span></a></li></ul></nav>
+</div></footer>
+<script>
+// Mascots hold still until they are on screen, then play once.
+const mas=document.querySelectorAll('.mas');
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('sk-paused');io.unobserve(e.target)}}),{threshold:.4});
+  mas.forEach(m=>{if(!m.hidden){m.classList.add('sk-paused');io.observe(m)}});
+}
+// The near miss: pick how the evening ends.
+const box=document.getElementById('choose'),ends=document.getElementById('ends'),line=document.querySelector('#line span:last-child');
+const T={save:['Worth it. We know the damage.','Saved. Dining Out is $13.65 over, and they both know tonight.'],cancel:['Soup at home, then.','Nothing saved. Dining Out still has $76.35 left.']};
+box.hidden=false;ends.textContent='';
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+  box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.miss .mas').forEach(m=>m.hidden=m.dataset.p!==c);
+  line.textContent=T[c][0];ends.textContent=T[c][1]});
+</script>
+</body></html>

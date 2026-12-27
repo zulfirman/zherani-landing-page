@@ -1,11 +1,30 @@
-import { component$ } from "@builder.io/qwik";
+import { component$, Fragment, useStyles$ } from "@builder.io/qwik";
 import {
   routeLoader$,
   type DocumentHead,
   useLocation,
-  Link,
 } from "@builder.io/qwik-city";
-import ImgLogo from "../../../../media/imgs/logo.webp?jsx";
+import {
+  GlobeIcon,
+  InviteDoorway,
+  PhoneIcon,
+  PlayIcon,
+} from "~/components/art/art";
+import { Brand } from "~/components/home/site-header";
+import { LanguageSwitch } from "~/components/ui/language-switch";
+import { Mascot } from "~/components/mascot/mascot";
+import {
+  OutLink,
+  PLAY_URL,
+  PlayButton,
+  Say,
+  SITE_URL,
+  WEB_APP_URL,
+} from "~/components/ui/ui";
+import { currentLanguage, t } from "~/i18n/t";
+import { useHeadTexts, useLanguage } from "~/i18n/use-language";
+import join from "~/styles/join.css?inline";
+import { UI_COMMON, UI_JOIN, UI_META } from "~/types/i18n";
 
 interface WorkspaceInfo {
   workspaceName?: string;
@@ -20,7 +39,7 @@ export const useWorkspaceInfo = routeLoader$(async ({ query }) => {
   }
 
   try {
-    const url = `https://api-prod.zherani.my.id/main/v1/apps/workspaces/join/${token}/public-info`;
+    const url = `https://api-prod.zherani.my.id/main/v1/apps/workspaces/join/${encodeURIComponent(token)}/public-info`;
     const response = await fetch(url);
     const data = await response.json();
 
@@ -39,269 +58,202 @@ export const useWorkspaceInfo = routeLoader$(async ({ query }) => {
   }
 });
 
+/** The app link only works on Android, so everyone else gets the browser first. */
+export const useIsAndroid = routeLoader$(({ request }) =>
+  /Android/i.test(request.headers.get("user-agent") ?? ""),
+);
+
+/** The tab's title and description, also used when the link is shared. */
+function headTexts(token: string | null, workspace: WorkspaceInfo | null) {
+  const { workspaceName, workspaceOwnerName } = workspace ?? {};
+  if (!token) {
+    return {
+      title: t(UI_META.MISSING_TITLE),
+      description: t(UI_META.MISSING_DESCRIPTION),
+    };
+  }
+  if (workspace?.error === "EXPIRED") {
+    return {
+      title: t(UI_META.EXPIRED_TITLE),
+      description: t(UI_META.EXPIRED_DESCRIPTION),
+    };
+  }
+  return {
+    title: workspaceName
+      ? t(UI_META.JOIN_TITLE, { workspaceName })
+      : t(UI_META.JOIN_TITLE_UNNAMED),
+    description:
+      workspaceName && workspaceOwnerName
+        ? t(UI_META.JOIN_DESCRIPTION, { workspaceName, workspaceOwnerName })
+        : t(UI_META.JOIN_DESCRIPTION_UNNAMED),
+  };
+}
+
+type State = "valid" | "expired" | "missing";
+
+const Ways = (props: { token: string; android: boolean }) => {
+  const query = `app/workspaces/join/?token=${encodeURIComponent(props.token)}`;
+  const app = (
+    <li key="app">
+      <a
+        class={props.android ? "btn way" : "btn alt way"}
+        id="open-in-app"
+        href={`zherani://${query}`}
+      >
+        <PhoneIcon />
+        <span>
+          <b>{t(UI_JOIN.OPEN_APP)}</b>
+          <small>{t(UI_JOIN.OPEN_APP_HINT)}</small>
+        </span>
+      </a>
+    </li>
+  );
+  const play = (
+    <li key="play">
+      <OutLink class="btn alt way" href={PLAY_URL}>
+        <PlayIcon />
+        <span>
+          <b>{t(UI_COMMON.GET_ON_PLAY)}</b>
+          <small>{t(UI_JOIN.PLAY_HINT)}</small>
+        </span>
+      </OutLink>
+    </li>
+  );
+  const web = (
+    <li key="web">
+      <a
+        class={props.android ? "btn alt way" : "btn way"}
+        id="use-web-version"
+        href={`${WEB_APP_URL}/${query}`}
+      >
+        <GlobeIcon />
+        <span>
+          <b>{t(UI_JOIN.CONTINUE_BROWSER)}</b>
+          <small>{t(UI_JOIN.CONTINUE_BROWSER_HINT)}</small>
+        </span>
+      </a>
+    </li>
+  );
+  return (
+    <ul class="ways" role="list" aria-label={t(UI_JOIN.WAYS_LABEL)}>
+      {props.android ? [app, play, web] : [web, play, app]}
+    </ul>
+  );
+};
+
+const Scene = (props: { state: State }) => {
+  if (props.state === "valid") {
+    return (
+      <div class="stage">
+        <Say who="nota" text={t(UI_JOIN.SAY)} />
+        <div class="doorway">
+          <InviteDoorway />
+          <Mascot pose="partnerHello" />
+        </div>
+        <div class="ground" aria-hidden="true" />
+      </div>
+    );
+  }
+  const expired = props.state === "expired";
+  return (
+    <div class="stage">
+      <Say
+        who="struk"
+        text={t(expired ? UI_JOIN.EXPIRED_SAY : UI_JOIN.MISSING_SAY)}
+      />
+      <Mascot class="alone" pose={expired ? "sleeping" : "searching"} />
+      <div class="ground" aria-hidden="true" />
+    </div>
+  );
+};
+
 export default component$(() => {
+  useStyles$(join);
   const workspace = useWorkspaceInfo();
-  const location = useLocation();
+  const isAndroid = useIsAndroid();
+  const { url } = useLocation();
 
-  const token = location.url.searchParams.get("token");
-  const isExpired = workspace.value?.error === "EXPIRED";
-  const isMissingToken = !token;
-  const workspaceName = workspace.value?.workspaceName;
-  const ownerName = workspace.value?.workspaceOwnerName;
+  const token = url.searchParams.get("token");
+  const language = useLanguage();
+  useHeadTexts(() => headTexts(token, workspace.value));
+  const { workspaceName, workspaceOwnerName } = workspace.value ?? {};
+  const state: State = !token
+    ? "missing"
+    : workspace.value?.error === "EXPIRED"
+      ? "expired"
+      : "valid";
 
-  const openAppUrl = token
-    ? "zherani://" + `app/workspaces/join/?token=${encodeURIComponent(token)}`
-    : "https://zherani.my.id/app/workspaces/join/";
-  const webAppUrl = token
-    ? `https://app.zherani.my.id/app/workspaces/join/?token=${encodeURIComponent(token)}`
-    : "https://app.zherani.my.id/app/workspaces/join/";
+  const title = {
+    valid: workspaceName
+      ? t(UI_JOIN.TITLE, { workspaceName })
+      : t(UI_JOIN.TITLE_UNNAMED),
+    expired: t(UI_JOIN.EXPIRED_TITLE),
+    missing: t(UI_JOIN.MISSING_TITLE),
+  }[state];
 
   return (
-    <main class="mx-auto flex min-h-screen max-w-xl items-center px-4 py-10 pb-20">
-      <section class="w-full rounded-2xl bg-white p-6 shadow-lg sm:p-8">
-        <Link href="/" class="flex items-center gap-3">
-          <ImgLogo
-            alt="Zherani logo"
-            class="h-10 w-10 rounded-lg object-cover"
-          />
-          <div>
-            <p class="text-sm text-gray-500">You're invited</p>
-            <h1 class="text-xl font-bold sm:text-2xl">
-              {isExpired
-                ? "This invite link has expired"
-                : isMissingToken
-                  ? "Invite link incomplete"
-                  : workspaceName
-                    ? `Join ${workspaceName} on Zherani`
-                    : "Join a shared workspace"}
-            </h1>
-          </div>
-        </Link>
-
-        <div class="mt-4">
-          {isExpired ? (
-            <div class="alert alert-error shadow-sm">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6 shrink-0 stroke-current"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>
-                This link is no longer valid. Ask the person who invited you to
-                send you a new invite link.
-              </span>
-            </div>
-          ) : isMissingToken ? (
-            <div class="alert alert-warning shadow-sm">
-              <span>
-                This link is missing its invite code. Ask the person who invited
-                you to send the full link again.
-              </span>
-            </div>
+    <Fragment key={language}>
+      <a class="skip" href="#note">
+        {t(UI_JOIN.SKIP)}
+      </a>
+      <main id="main">
+        <div class="scene" data-s={state}>
+          <Brand href="/" extra={t(UI_JOIN.HOME_PAGE)} />
+          <LanguageSwitch />
+          <Scene state={state} />
+        </div>
+        <section class="note" id="note" tabIndex={-1} aria-labelledby="h1">
+          <h1 id="h1">{title}</h1>
+          <p class="lead">
+            {state !== "valid" ? (
+              t(
+                state === "expired"
+                  ? UI_JOIN.EXPIRED_TEXT
+                  : UI_JOIN.MISSING_TEXT,
+              )
+            ) : workspaceName && workspaceOwnerName ? (
+              <>
+                <b>{workspaceOwnerName}</b> {t(UI_JOIN.INVITED)}
+              </>
+            ) : (
+              t(UI_JOIN.INVITED_UNNAMED)
+            )}
+          </p>
+          {state === "valid" ? (
+            <Ways token={token!} android={isAndroid.value} />
           ) : (
-            <>
-              <p class="text-gray-700">
-                {ownerName && workspaceName ? (
-                  <>
-                    <span class="font-semibold">{ownerName}</span> invited you
-                    to track expenses and budgets together in{" "}
-                    <span class="font-semibold">{workspaceName}</span>.
-                  </>
-                ) : (
-                  "You've been invited to track expenses and budgets together in a shared workspace."
-                )}
-              </p>
-
-              <div class="mt-5">
-                <h2 class="text-sm font-semibold text-gray-900">How to join</h2>
-                <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-gray-700">
-                  <li>
-                    <span class="font-semibold">Have the app?</span> Tap{" "}
-                    <span class="font-semibold">Open in Zherani</span>.
-                  </li>
-                  <li>
-                    <span class="font-semibold">New to Zherani?</span> Install
-                    it from Google Play, then come back and tap this link again.
-                  </li>
-                  <li>
-                    <span class="font-semibold">On a computer or iPhone?</span>{" "}
-                    Use <span class="font-semibold">Continue in browser</span>.
-                  </li>
-                </ol>
-              </div>
-            </>
+            <div class="btns">
+              <a class="btn" href="/">
+                {t(UI_JOIN.GO_HOME)}
+              </a>
+              <PlayButton alt label={t(UI_COMMON.GET_ON_PLAY)} />
+            </div>
           )}
-        </div>
-
-        <div class="mt-6 space-y-3">
-          {/* Open App */}
-          {!isExpired && !isMissingToken && (
-            <a
-              href={openAppUrl}
-              class="btn btn-primary w-full"
-              id="open-in-app"
-            >
-              {/* Phone Icon */}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <rect
-                  x="7"
-                  y="2"
-                  width="10"
-                  height="20"
-                  rx="2"
-                  stroke-width="2"
-                />
-                <circle cx="12" cy="18" r="1.2" fill="currentColor" />
-              </svg>
-              <span>Open in Zherani</span>
-            </a>
-          )}
-
-          {/* Back to Home if expired */}
-          {(isExpired || isMissingToken) && (
-            <Link href="/" class="btn btn-primary w-full">
-              Go to Homepage
-            </Link>
-          )}
-
-          {/* Install Android */}
-          <a
-            href="https://play.google.com/store/apps/details?id=com.airshade.zherani"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-outline w-full"
-          >
-            {/* Play Store Icon */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M3 2l13.5 10L3 22V2zm15.5 9.5l3-2L6 2l12.5 9.5zm0 1L6 22l15.5-7.5-3-2z" />
-            </svg>
-            <span>Get it on Google Play</span>
-          </a>
-
-          {/* Web Version */}
-          {!isExpired && !isMissingToken && (
-            <a
-              href={webAppUrl}
-              class="btn btn-ghost w-full border-gray-300"
-              id="use-web-version"
-            >
-              {/* Globe Icon */}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <circle cx="12" cy="12" r="10" stroke-width="2" />
-                <path
-                  d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"
-                  stroke-width="2"
-                />
-              </svg>
-              <span>Continue in browser</span>
-            </a>
-          )}
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </Fragment>
   );
 });
 
-export const head: DocumentHead = ({ resolveValue }) => {
-  const workspace = resolveValue(useWorkspaceInfo);
-  const isExpired = workspace?.error === "EXPIRED";
-
-  if (isExpired) {
-    return {
-      title: "Invitation Expired | Zherani",
-      meta: [
-        {
-          name: "description",
-          content:
-            "This Zherani workspace invitation link has expired or is invalid.",
-        },
-        {
-          property: "og:title",
-          content: "Invitation Expired | Zherani",
-        },
-        {
-          property: "og:description",
-          content:
-            "This Zherani workspace invitation link has expired or is invalid.",
-        },
-        {
-          property: "og:image",
-          content: "https://zherani.my.id/imgs/og-image.jpg",
-        },
-      ],
-    };
-  }
-  const title = workspace?.workspaceName
-    ? `Join ${workspace.workspaceName} on Zherani`
-    : "You’re Invited to Join a Zherani Workspace";
-  const description = workspace?.workspaceOwnerName
-    ? `${workspace.workspaceOwnerName} invited you to join ${workspace.workspaceName}. Tap to open Zherani and collaborate together.`
-    : "Tap to open Zherani and join this workspace invite. Track expenses, budgets, and shared finance data together.";
+export const head: DocumentHead = ({ resolveValue, url }) => {
+  const { title, description } = headTexts(
+    url.searchParams.get("token"),
+    resolveValue(useWorkspaceInfo),
+  );
+  const image = `${SITE_URL}/imgs/og-${currentLanguage()}.png`;
 
   return {
-    title: title,
+    title,
     meta: [
-      {
-        name: "description",
-        content: description,
-      },
-      {
-        property: "og:title",
-        content: title,
-      },
-      {
-        property: "og:description",
-        content: description,
-      },
-      {
-        property: "og:image",
-        content: "https://zherani.my.id/imgs/og-image.jpg",
-      },
-      {
-        property: "og:type",
-        content: "website",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-      {
-        name: "twitter:title",
-        content: title,
-      },
-      {
-        name: "twitter:description",
-        content: description,
-      },
-      {
-        name: "twitter:image",
-        content: "https://zherani.my.id/imgs/og-image.jpg",
-      },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:image", content: image },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: image },
     ],
   };
 };

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zherani: shared money manager you can try right here</title>
+  <meta name="description" content="Zherani is a shared money manager. Share a budget with your partner, family or roommates, see every expense as it's added, and get a warning before you overspend. Free on Android and the web.">
+  <meta name="theme-color" content="#7dd3c0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c4a45" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../public/imgs/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      /* Site */
+      --page: #ffffff; --soft: #eef8f6; --ink: #241a2c; --muted: #584e60; --line: #d5dedc;
+      --stage: #7dd3c0; --on-stage: #241a2c; --on-stage-2: #372b40;
+      --link: #0f665e; --btn: #241a2c; --on-btn: #ffffff; --btn2: #ffffff; --on-btn2: #241a2c; --btn2-line: #241a2c;
+      --focus: #241a2c; --focus-gap: #ffffff;
+      /* The app's own theme, used inside every piece of demo UI */
+      --a-bg: #fcf8f5; --a-card: #ffffff; --a-ink: #2a1533; --a-muted: #62556a; --a-line: #e3dad8;
+      --a-pill: #e9e3e5; --a-primary: #14736b; --a-on-primary: #ffffff; --a-tint: #dcefec;
+      --a-err: #b0073a; --a-err-fill: #c1003f; --a-err-tint: #f9dde4; --a-warn: #f4b63f; --a-ok: #0d6b3f; --a-ok-tint: #d6f3e2;
+      --a-track: #e3dad8; --a-frame: #241a2c;
+      --sk-ink-1: #241a26; --sk-ink-2: #241a26;
+      --scene-ink: #241a26; --coral: #ff9583; --gold: #f8c757; --sun: #ffe3a3; --hill: #1e948a;
+      --display: "Gabarito", "Trebuchet MS", system-ui, sans-serif;
+      --body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #0c1122; --soft: #121a30; --ink: #eef2f8; --muted: #aeb8ca; --line: #2b3650;
+        --stage: #0c4a45; --on-stage: #f2fbf9; --on-stage-2: #cdeae4;
+        --link: #7dd3c0; --btn: #7dd3c0; --on-btn: #10201f; --btn2: transparent; --on-btn2: #eef2f8; --btn2-line: #9fb0c4;
+        --focus: #ffffff; --focus-gap: #0c1122;
+        --a-bg: #0f172b; --a-card: #18223a; --a-ink: #eef2f8; --a-muted: #aab6ca; --a-line: #33415c;
+        --a-pill: #293550; --a-primary: #4cc3f7; --a-on-primary: #08192a; --a-tint: #17384f;
+        --a-err: #ff9db0; --a-err-fill: #f0476a; --a-err-tint: #47172a; --a-warn: #f4b63f; --a-ok: #7fe0a9; --a-ok-tint: #143d2d;
+        --a-track: #33415c; --a-frame: #050813;
+        --scene-ink: #060912; --coral: #8f3f38; --gold: #4b3f78; --sun: #fbeed0; --hill: #12665f;
+        --sk-ink-1: #35b3a7; --sk-ink-2: #f07a6a;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+    /* Queries below are container queries in rem: at 200% text the page switches to its narrow layout. */
+    html { background: var(--page); }
+    body { container-type: inline-size; margin: 0; overflow-wrap: break-word; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); }
+    h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
+    ul, ol { list-style: none; } fieldset { border: 0; min-width: 0; } img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+    h1 { font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem); line-height: .98; letter-spacing: -.03em; }
+    h2 { font-size: clamp(2rem, 1.4rem + 2.5vw, 3.25rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.375rem; }
+    a { color: var(--link); text-underline-offset: .2em; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); }
+    .sprite { position: absolute; } .i { width: 1.25em; height: 1.25em; flex: none; }
+    .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -6rem; z-index: 50; padding: .75rem 1.25rem; background: var(--btn); color: var(--on-btn); border-radius: .75rem; }
+    .skip:focus { top: .5rem; }
+    .wrap { width: min(80rem, 100% - min(2.5rem, 12.5cqi)); margin-inline: auto; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .625rem 1.375rem; border: 2px solid var(--btn); border-radius: 1rem; background: var(--btn); color: var(--on-btn); font-weight: 600; text-decoration: none; text-align: center; line-height: 1.2; }
+    .btn:hover { text-decoration: underline; }
+    .btn.alt { background: var(--btn2); color: var(--on-btn2); border-color: var(--btn2-line); }
+    .btn.small { min-height: 2.75rem; padding: .5rem 1rem; border-radius: .875rem; font-size: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: .625rem; min-height: 2.75rem; font: 700 1.375rem/1 var(--display); color: inherit; text-decoration: none; }
+    .brand img { border-radius: .625rem; }
+    .struk { display: block; overflow: visible; }
+    .av { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--a-tint); color: var(--a-ink); font-size: .8125rem; font-weight: 700; flex: none; }
+    .av.r { background: var(--a-primary); color: var(--a-on-primary); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    @container (max-width: 17rem) {
+      h1 { font-size: 1.75rem !important; } h2 { font-size: 1.5rem !important; } h3 { font-size: 1.2rem !important; }
+      .btn { padding-inline: .5rem; min-width: 0; max-width: 100%; } .btn > span { min-width: 0; overflow-wrap: anywhere; } .brand { font-size: 1.125rem; gap: .375rem; } .brand img { width: 1.5rem; height: 1.5rem; }
+    }
+
+    html:not(.js) .js-only { display: none !important; }
+    section { padding-block: clamp(4.5rem, 9vw, 8rem); }
+    .lead { color: var(--muted); font-size: 1.1875rem; max-width: 36em; margin-top: 1rem; }
+
+    /* Header and hero share the one loud colour */
+    header { position: sticky; top: 0; z-index: 20; background: var(--stage); color: var(--on-stage); }
+    header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; min-height: 4.5rem; }
+    header nav { margin-inline: auto; } header nav ul { display: flex; flex-wrap: wrap; gap: .25rem; }
+    header nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: .875rem; color: inherit; font-weight: 600; text-decoration: none; }
+    header nav a:hover { text-decoration: underline; }
+    .hero { background: var(--stage); color: var(--on-stage); padding-block: 1.5rem 3.5rem; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 43.5rem); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+    .pitch p { font-size: 1.1875rem; color: var(--on-stage-2); margin-top: 1.5rem; max-width: 26em; }
+    .ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    .pitch .fine { font-size: 1rem; margin-top: 1.25rem; }
+
+    /* App UI pieces */
+    .app, .phone { color: var(--a-ink); font-size: .9375rem; line-height: 1.4; }
+    .app :focus-visible, .phone :focus-visible { outline-color: var(--a-ink); box-shadow: 0 0 0 2px var(--a-bg); }
+    .phone { background: var(--a-frame); border-radius: 2.6rem; padding: .5rem; }
+    .screen { background: var(--a-bg); border-radius: 2.15rem; overflow: hidden; height: 100%; padding: 0 1rem 1rem; }
+    .sbar { display: flex; justify-content: center; height: 1.75rem; align-items: center; } .sbar::before { content: ""; width: .625rem; height: .625rem; border-radius: 50%; background: var(--a-frame); }
+    .title { font-size: 1.3125rem; font-weight: 700; }
+    .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .pill { position: relative; display: inline-flex; }
+    .pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .pill span { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .25rem .875rem; border-radius: 1.5rem; background: var(--a-pill); font-weight: 600; width: 100%; }
+    .pill:hover span { text-decoration: underline; }
+    .pill input:checked + span { background: var(--a-primary); color: var(--a-on-primary); }
+    .pill input:focus-visible + span { outline: 3px solid var(--a-ink); outline-offset: 2px; }
+    .chip { display: inline-block; padding: .25rem .75rem; border-radius: 1rem; background: var(--a-tint); font-size: .875rem; font-weight: 600; }
+    legend, .lab { padding: 0; margin-bottom: .375rem; color: var(--a-muted); font-size: .9375rem; font-weight: 600; }
+    .bar { display: block; height: .625rem; border-radius: 1rem; background: var(--a-track); overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: 1rem; background: var(--a-primary); }
+    .over .bar > span { background: var(--a-err-fill); }
+
+    /* The demo */
+    .phones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .who { display: flex; align-items: center; gap: .625rem; margin-bottom: .75rem; font: 700 1.125rem/1.2 var(--display); letter-spacing: 0; }
+    .who small { font: 400 1rem/1.2 var(--body); color: var(--on-stage-2); }
+    .phonewrap { display: flex; flex-direction: column; } .phonewrap .phone { flex: 1; min-height: 37rem; }
+    .ryan .screen { display: flex; flex-direction: column; } .ryan form { flex: 1; display: flex; flex-direction: column; gap: .875rem; margin-top: .625rem; } .save { margin-top: auto; }
+    .amts .pill { flex: 1; } .amts .pill span { padding-inline: .25rem; }
+    .left { border: 1px solid var(--a-line); background: var(--a-card); border-radius: 1rem; padding: .75rem .875rem; display: grid; gap: .5rem; }
+    .left p { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; } .left .state { font-weight: 700; }
+    .left.over { border-color: var(--a-err-fill); } .left.over .state { color: var(--a-err); }
+    .save { min-height: 3rem; border: 0; border-radius: 1.5rem; background: var(--a-primary); color: var(--a-on-primary); font-weight: 700; font-size: 1.0625rem; padding: .5rem 1rem; }
+    .save:hover { text-decoration: underline; }
+    .feed { display: grid; gap: .625rem; margin-block: .625rem 1.125rem; }
+    .feed li, .ents li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .625rem; align-items: center; }
+    .feed li { border: 1px solid var(--a-line); background: var(--a-card); border-radius: 1rem; padding: .625rem .75rem; }
+    .feed li.new { border-color: var(--a-primary); background: var(--a-tint); }
+    .feed small, .ents small { display: block; color: var(--a-muted); font-size: .8125rem; } .feed .new small { color: var(--a-ink); }
+    .ci { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--a-tint); color: var(--a-primary); }
+    .feed .new .ci { background: var(--a-primary); color: var(--a-on-primary); }
+    .out { color: var(--a-err); font-weight: 700; } .in { color: var(--a-ok); font-weight: 700; }
+    .budgets { display: grid; gap: .75rem; }
+    .budgets li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .5rem; font-size: .875rem; }
+    .budgets .bar { flex: 0 0 100%; height: .5rem; } .bn { display: flex; align-items: center; gap: .375rem; font-weight: 600; }
+    .budgets .over .bv { color: var(--a-err); font-weight: 700; }
+    .budgets .bo { flex: 0 0 100%; color: var(--a-err); font-weight: 600; font-size: .8125rem; }
+    .result { display: flex; align-items: flex-start; gap: 1.25rem; margin-top: 1rem; min-height: 5.75rem; }
+    .result p { flex: 1; font-weight: 600; } .result small { display: block; font-size: 1rem; font-weight: 400; color: var(--on-stage-2); } .result > div:first-child { flex: 1 1 0; min-width: 0; }
+    .demo-acts { display: flex; flex-wrap: wrap; gap: .5rem; } .again { min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .25rem .75rem; border: 0; border-radius: 1rem; background: transparent; font-weight: 600; }
+    .again:hover { text-decoration: underline; }
+    @media (prefers-reduced-motion: no-preference) {
+      .bar > span { transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+      .feed li.new { animation: land .4s cubic-bezier(.2, .9, .3, 1.1); }
+      @keyframes land { from { transform: translateY(-1rem); opacity: 0; } }
+    }
+
+    dialog { width: min(19.5rem, 100% - 2rem); max-height: calc(100% - 2rem); overflow: auto; border: 0; border-radius: 1.5rem; padding: 0; background: var(--a-bg); color: var(--a-ink); font-size: 1rem; outline: 4px solid var(--scene-ink); line-height: 1.45; box-shadow: 0 1.5rem 4rem rgb(20 8 26 / .4); }
+    dialog::backdrop { background: rgb(28 14 36 / .5); }
+    .uhoh { display: flex; justify-content: center; gap: .25rem; height: 9.5rem; padding-top: .25rem; border-bottom: 4px solid var(--scene-ink); background: linear-gradient(var(--coral) 0 calc(100% - 1.75rem), var(--scene-ink) 0 calc(100% - 1.5rem), var(--gold) 0); --sk-ink-1: var(--scene-ink); --sk-ink-2: var(--scene-ink); }
+    .uhoh .struk { width: 8.5rem; height: 9rem; } .uhoh .struk + .struk { margin-left: -1.25rem; }
+    dialog .top { text-wrap: balance; text-align: center; padding: 1rem 1.25rem 0; } dialog h2 { font-size: 1.5rem; letter-spacing: -.01em; margin-bottom: .25rem; }
+    dialog .in2 { padding: 1.125rem 1.25rem 1.25rem; }
+    @media (max-height: 34rem) { .uhoh { display: none; } }
+    .exceed { border: 2px solid var(--a-line); border-left: 4px solid var(--a-warn); border-radius: 1rem; background: var(--a-card); padding: .875rem; }
+    .exceed p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; font-weight: 700; } .exceed .bn { font-weight: 700; } .exceed .i { color: var(--a-primary); }
+    .xbar { position: relative; height: .625rem; margin-block: .875rem .75rem; border-radius: 1rem; background: var(--a-track); }
+    .xbar i { position: absolute; inset-block: 0; } .xbar .s { left: 0; background: var(--a-muted); border-radius: 1rem 0 0 1rem; } .xbar .a { background: var(--a-warn); border-radius: 0 1rem 1rem 0; } .xbar .m { inset-block: -.25rem; width: 3px; background: var(--a-ink); }
+    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; margin-top: 1.125rem; }
+    .acts button { min-height: 3rem; border-radius: 1.5rem; border: 0; font-weight: 700; padding: .5rem; } .acts .no { background: var(--a-pill); } .acts .yes { background: var(--a-warn); color: #241a2c; }
+    .acts button:hover { text-decoration: underline; }
+    dialog :focus-visible { outline-color: var(--a-ink); }
+
+    /* Workspaces */
+    .switch { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 1.5rem; margin-top: 3rem; }
+    html:not(.js) .switch { grid-template-columns: 1fr; }
+    [role=tablist] { display: grid; gap: .75rem; align-content: start; }
+    [role=tab] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .875rem; align-items: center; text-align: left; min-height: 5rem; padding: .75rem 1rem; border: 2px solid var(--line); border-radius: 1.25rem; background: var(--page); }
+    [role=tab]:hover b { text-decoration: underline; }
+    [role=tab] b, [role=tab] small { display: block; line-height: 1.3; } [role=tab] small { color: var(--muted); font-size: .9375rem; }
+    .ti { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .875rem; background: var(--soft); color: var(--link); }
+    .tc { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--a-primary); color: var(--a-on-primary); visibility: hidden; }
+    [role=tab][aria-selected=true] { border-color: var(--link); background: var(--soft); } [aria-selected=true] .tc { visibility: visible; } [aria-selected=true] .ti { background: var(--a-primary); color: var(--a-on-primary); }
+    .panels { display: grid; gap: 1.5rem; }
+    .panel { background: var(--stage); color: var(--on-stage); border-radius: 2rem; padding: clamp(1.25rem, 3.5vw, 3rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+    .panel[hidden] { display: none; }
+    .ptext h3 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); } .ptext p { margin-top: 1rem; color: var(--on-stage-2); }
+    .wsapp { background: var(--a-bg); border-radius: 1.5rem; padding: 1.25rem; display: grid; gap: 1rem; }
+    .wshead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; } .wshead b { font-size: 1.25rem; } .wshead span { color: var(--a-muted); }
+    .members { display: flex; flex-wrap: wrap; gap: .5rem 1rem; } .members li { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+    .accs { display: flex; flex-wrap: wrap; gap: .375rem; } .accs li { padding: .3rem .75rem; border-radius: 1rem; background: var(--a-pill); font-size: .875rem; }
+    .ents { border-block: 1px solid var(--a-line); } .ents li { padding-block: .625rem; } .ents li + li { border-top: 1px solid var(--a-line); }
+    .total { display: flex; justify-content: space-between; } .total b { font-size: 1.125rem; }
+
+    /* Activity log */
+    .logsec { background: var(--soft); }
+    .logsec .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+    .filter { margin-top: 2rem; } .filter legend { font-size: 1rem; color: var(--ink); margin-bottom: .625rem; }
+    .filter .pill span { padding-inline: 1.25rem; background: var(--a-pill); color: var(--a-ink); }
+    .filter .pill input:focus-visible + span { outline-color: var(--focus); }
+    .count { margin-top: 1rem; color: var(--muted); } .private { display: flex; gap: .75rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); } .private a { display: inline-flex; align-items: center; min-height: 2.75rem; } .private .i { margin-top: .2em; color: var(--link); }
+    .log { background: var(--a-bg); border: 1px solid var(--a-line); border-radius: 2rem; padding: 1.5rem clamp(1rem, 3vw, 2rem); font-size: 1rem; }
+    .log .loghead { font-size: 1.375rem; font-weight: 700; } .day { margin-top: 1.25rem; } .day h3 { font: 600 .9375rem/1.4 var(--body); letter-spacing: 0; color: var(--a-muted); display: flex; align-items: center; gap: .75rem; } .day h3::after { content: ""; height: 1px; flex: 1; background: var(--a-line); }
+    .day li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .875rem; padding-block: .75rem; } .day li[hidden], .day[hidden] { display: none; }
+    .li { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--a-ok-tint); color: var(--a-ok); font-size: .8125rem; } [data-who] time { color: var(--a-muted); font-variant-numeric: tabular-nums; }
+    .ld { display: block; color: var(--a-muted); }
+
+    /* Real screens */
+    .shot { padding: .4375rem; border-radius: 2.25rem; } .shot img { border-radius: 1.85rem; width: 100%; background: #fcf7f4; }
+    .steps .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; }
+    .steps ol { margin-top: 2.5rem; counter-reset: s; display: grid; gap: 2rem; } .steps ol li { counter-increment: s; display: grid; grid-template-columns: 3.25rem 1fr; column-gap: 1.25rem; }
+    .steps ol li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: var(--stage); color: var(--on-stage); font: 700 1.5rem/1 var(--display); }
+    .steps ol p { color: var(--muted); margin-top: .375rem; }
+    .crop { background: var(--stage); border-radius: 2rem; padding: 3rem 1.5rem 0; overflow: hidden; height: 36rem; } .crop .phone { width: min(19rem, 100%); margin-inline: auto; }
+    .month { padding-top: 0; }
+    .month .cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .tile { border-radius: 2rem; background: var(--soft); padding: clamp(1.5rem, 3vw, 2.5rem); overflow: hidden; }
+    .tile p { margin-top: .625rem; color: var(--muted); max-width: 30em; } .tile h3 { font-size: 1.625rem; }
+    .tile.wide { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); gap: 2rem; height: 27rem; } .tile.wide > div:first-child { align-self: center; }
+    .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 4.5rem; } .strip img { border-radius: 1.5rem; width: 100%; } .strip h3 { margin-top: 1.25rem; } .strip p { color: var(--muted); margin-top: .375rem; }
+
+    /* Reviews */
+    .reviews { padding-bottom: 0; }
+    .rv { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); margin-top: 3rem; }
+    .rv figcaption { margin-top: 1rem; color: var(--muted); } .rv figcaption b { color: var(--ink); }
+    .rv .big blockquote { font: 600 clamp(1.375rem, 1.1rem + 1.2vw, 2rem)/1.3 var(--display); letter-spacing: -.01em; }
+    .rv .rest { display: grid; gap: 2rem; } .rv .rest figure + figure { border-top: 1px solid var(--line); padding-top: 2rem; }
+    .more { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin-top: 2rem; } .more a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+
+    /* Price and FAQ */
+    .plan { width: 100%; margin-top: 2.5rem; border-collapse: collapse; text-align: left; }
+    .plan th, .plan td { padding: .875rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; } .plan tbody th { padding-left: 0; font-weight: 600; } .plan thead th { font: 700 1.5rem/1.2 var(--display); }
+    .plan th:last-child, .plan td:last-child { background: var(--soft); font-weight: 600; width: 34%; } .plan td:nth-child(2), .plan th:nth-child(2):not([scope=row]) { width: 22%; } .plan thead th:last-child { border-radius: 1.25rem 1.25rem 0 0; } .plan tbody tr:last-child > * { border-bottom: 0; } .plan tbody tr:last-child td:last-child { border-radius: 0 0 1.25rem 1.25rem; }
+    .which { margin-top: 1.5rem; } .which p b { color: var(--ink); } .which p + p { margin-top: -.75rem; } .note { margin-top: 1.25rem; color: var(--muted); }
+    .faq { padding-top: 0; } .faq .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
+    details { border-top: 1px solid var(--line); } details:last-child { border-bottom: 1px solid var(--line); }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding-block: .75rem; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+    summary h3 { min-width: 0; overflow-wrap: anywhere; font: 600 1.1875rem/1.35 var(--body); letter-spacing: 0; } summary:hover h3 { text-decoration: underline; } details[open] summary .i { transform: rotate(180deg); } details p { padding-bottom: 1.5rem; color: var(--muted); max-width: 42em; }
+
+    /* Closing scene: flat colour, ink outline */
+    .final { position: relative; overflow: hidden; background: var(--stage); color: var(--on-stage); padding: 0; --g: 7.5rem; }
+    .final .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: 2rem; min-height: 46rem; }
+    .final .txt { align-self: center; padding-block: 4rem calc(var(--g) + 3rem); position: relative; z-index: 3; } .final h2 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem); line-height: 1; } .final p { color: var(--on-stage-2); font-size: 1.1875rem; margin-top: 1.25rem; }
+    .sun, .hill, .ground { position: absolute; } .sun { width: 11rem; height: 11rem; border-radius: 50%; right: 5%; top: 4rem; background: var(--sun); border: 4px solid var(--scene-ink); }
+    .hill { right: 0; bottom: var(--g); width: 70%; height: 20rem; overflow: visible; } .hill path { fill: var(--hill); stroke: var(--scene-ink); stroke-width: 4; vector-effect: non-scaling-stroke; }
+    .ground { inset: auto 0 0; height: var(--g); background: var(--gold); border-top: 4px solid var(--scene-ink); }
+    .pair { position: relative; align-self: end; height: 40rem; }
+    .pair .struk { position: absolute; z-index: 2; left: 0; bottom: .75rem; width: 34rem; height: 36rem; --sk-ink-1: var(--scene-ink); --sk-ink-2: var(--scene-ink); }
+    .bigphone { position: absolute; left: 50%; bottom: calc(var(--g) - 4rem); width: 17rem; height: 35rem; margin-left: -7.5rem; padding: .625rem; border-radius: 2.75rem; background: var(--scene-ink); transform: rotate(4deg); }
+
+    footer { padding-block: 3rem; } footer .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 2rem; } footer h2 { font: 700 1rem/1.4 var(--body); letter-spacing: 0; } footer li a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); } footer .copy { color: var(--muted); margin-top: .75rem; }
+
+    @container (max-width: 75rem) {
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); } .pitch p { max-width: 38em; } .demo { max-width: 43.5rem; width: 100%; margin-inline: auto; }
+      .panel { grid-template-columns: minmax(0, 1fr); } .switch { grid-template-columns: 17rem minmax(0, 1fr); }
+      .tile.wide { grid-column: 1 / -1; }
+    }
+    @container (max-width: 64rem) { header nav { display: none; } header .btn { margin-left: auto; } }
+    @container (max-width: 56rem) {
+      .logsec .wrap, .steps .wrap, .rv, .faq .wrap, .final .wrap { grid-template-columns: minmax(0, 1fr); } .final .wrap { min-height: 0; } .final .txt { padding-block: 4rem 0; } .pair { width: 100%; max-width: 34rem; margin-inline: auto; }
+      .switch { grid-template-columns: minmax(0, 1fr); } [role=tablist] { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+      footer .wrap { grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); }
+      .strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: max(-1.25rem, -6.25cqi); padding: .5rem min(1.25rem, 6.25cqi) 1rem; gap: 1rem; } .strip li { flex: 0 0 min(15rem, 74%); scroll-snap-align: center; }
+    }
+    @container (max-width: 40rem) {
+      h1 { font-size: clamp(2.5rem, 13.4vw, 3.5rem); }
+      header .btn .long { display: none; } header .wrap { min-height: 4rem; } .hero { padding-block: .75rem 2.5rem; } .hero .wrap { gap: 1.125rem; }
+      .pitch p { margin-top: .625rem; font-size: 1.0625rem; line-height: 1.45; } .wide-only { display: none; }
+      .pitch .ctas { margin-top: .875rem; gap: .625rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.75rem, 100%), 1fr)); } .pitch .ctas .btn { min-height: 3rem; padding: .5rem .375rem; gap: .375rem; font-size: 1rem; } .pitch .ctas .get { display: none; } .pitch .fine { margin-top: .5rem; font-size: .9375rem; }
+      .js header.at-top .btn { visibility: hidden; }
+      /* One phone in your hand; Olivia's becomes a strip tucked under it */
+      .phones { grid-template-columns: minmax(0, 1fr); gap: 0; } .who { flex-wrap: wrap; gap: 0 .625rem; }
+      .phonewrap .phone.dev { min-height: 0; } .phone.dev { padding: 0; background: none; border-radius: 0; } .phone.dev .screen { border-radius: 1.75rem; padding: 1rem; } .phone.dev .sbar { display: none; }
+      .ryan .screen { padding-bottom: 1.125rem !important; } .ryan .title, .ryan .left { display: none; }
+      .ryan .chips { display: none; } .ryan form { margin-top: 0; gap: .75rem; }
+      .who { margin-bottom: .375rem; }
+      .olivia { margin-top: 1rem; } .olivia .hide-s, .olivia .feed li:nth-child(n+2), .olivia .budgets li:not(.latest) { display: none; }
+      .olivia .feed { margin: 0 0 .75rem; } .olivia .feed li { border: 0; padding: 0; background: none; } 
+      .result { flex-wrap: wrap; } .result > div:first-child { flex-basis: 100%; } .result .demo-acts { flex: 1 1 100%; } .result .demo-acts .btn { flex: 1 1 auto; padding-inline: .75rem; } .again { padding-inline: .5rem; }
+      [role=tab] { grid-template-columns: minmax(0, 1fr) auto; min-height: 4rem; padding: .625rem .75rem; } .ti { display: none; } [role=tab] small { display: none; } .tc { width: 1.5rem; height: 1.5rem; }
+      .crop { height: 26rem; padding-top: 2rem; }
+      .tile.wide { display: block; height: auto; padding-bottom: 0; } .tile .phone { width: min(16rem, 100%); margin: 1.5rem auto 0; max-height: 21rem; overflow: hidden; border-radius: 2.25rem 2.25rem 0 0; }
+      .month .cols, .wsapp, .steps ol, .rv .rest { grid-template-columns: minmax(0, 1fr); } .tile.wide { grid-column: auto; } .steps ol li { grid-template-columns: 3.25rem minmax(0, 1fr); } .ents li, .feed li { display: flex; flex-wrap: wrap; } .ents li > :nth-child(2), .feed li > :nth-child(2) { flex: 1 1 6rem; min-width: 0; } .wsapp { padding: 1.125rem; }
+      .final { --g: 5rem; } .final .wrap { min-height: 0; gap: 0; } .final .txt { padding-block: 3.25rem 0; } .pair { height: 27.5rem; width: 100%; max-width: 21rem; margin-inline: auto; } .pair .struk { width: 21rem; height: 22.2rem; bottom: .5rem; } .bigphone { width: 11.5rem; height: 23.5rem; margin-left: -5.25rem; bottom: 2.75rem; border-radius: 2rem; padding: .4rem; } .bigphone .screen { border-radius: 1.65rem; padding-inline: .6rem; } .bigphone .title { font-size: 1.0625rem; } .bigphone .feed { margin-top: .375rem; } .bigphone .feed li { padding: .375rem .5rem; flex-wrap: nowrap; } .bigphone .sbar { height: 1.375rem; } .sun { width: 6rem; height: 6rem; top: auto; bottom: 19rem; right: -1.25rem; } .hill { height: 9rem; width: 100%; }
+      .plan th, .plan td { padding: .75rem .5rem; } .plan th:last-child, .plan td:last-child { width: 36%; }
+      .ctas .btn { width: 100%; }
+    }
+    @container (max-width: 23rem) { .day li { grid-template-columns: auto minmax(0, 1fr); } .day time { grid-column: 2; } }
+    @container (max-width: 21rem) {
+      header .btn.small { padding-inline: .625rem; gap: .375rem; } header .wrap { column-gap: .5rem; }
+      .plan, .plan thead, .plan tbody { display: block; } .plan tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); } .plan thead td { display: none; }
+      .plan th, .plan td, .plan th:last-child, .plan td:last-child { width: auto !important; border: 0; min-width: 0; } .plan tbody th { grid-column: 1 / -1; padding-bottom: 0; } .plan td:nth-child(2) { padding-left: 0; } .plan thead th { font-size: 1.25rem; } .plan thead th:nth-child(2) { padding-left: 0; }
+    }
+    @container (max-width: 17rem) {
+      .phone.dev .screen, .wsapp, .log { padding: .625rem; border-radius: 1rem; } .panel, .tile { padding: .75rem; border-radius: 1.25rem; } .tile .phone { display: none; } .tile { padding-bottom: .75rem !important; }
+      .pill span, .filter .pill span { padding-inline: .5rem; white-space: normal; } .amts { display: grid; grid-template-columns: 1fr 1fr; }
+      .steps ol li { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .steps ol li::before { grid-row: auto; } .day li { grid-template-columns: minmax(0, 1fr); } .day time { grid-column: auto; }
+      .plan tr { grid-template-columns: minmax(0, 1fr); } .plan td { padding-left: 0; } .plan td:last-child, .plan th:last-child { padding-inline: .5rem; } .plan td::before { font-weight: 400; } .plan td:nth-child(2)::before { content: "Free: "; } .plan td:nth-child(3)::before { content: "Premium: "; } .plan thead { display: none; }
+      .total, .wshead { flex-wrap: wrap; } .num { white-space: normal; overflow-wrap: anywhere; } .strip li { flex-basis: 88%; } .crop { padding-inline: .5rem; }
+      dialog { overflow-wrap: anywhere; } .exceed { padding: .5rem; } .acts { grid-template-columns: minmax(0, 1fr); }
+      footer a, .more a, .btn > span { min-width: 0; overflow-wrap: anywhere; } .uhoh .struk { width: 5.5rem; } .uhoh { height: 6.5rem; } .uhoh .struk { height: 6rem; } .uhoh .struk + .struk { display: none; } .wshead b, .exceed span { min-width: 0; overflow-wrap: anywhere; }
+      dialog .top, dialog .in2 { padding-inline: .75rem; }
+    }
+  </style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true"><symbol id="i-brand-google-play" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 3.71v16.58a.7.7 0 0 0 1.05.606l14.622-8.42a.55.55 0 0 0 0-.953L5.05 3.104A.7.7 0 0 0 4 3.711zM15 9L4.5 20.5m0-17L15 15"/></symbol><symbol id="i-world" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></g></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0m11 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M17 17H6V3H4"/><path d="m6 5l14 1l-1 7H6"/></g></symbol><symbol id="i-tools-kitchen-2" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 3v12h-5c-.023-3.681.184-7.406 5-12m0 12v6h-1v-3M8 4v17M5 4v3a3 3 0 1 0 6 0V4"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 14c.83.642 2.077 1.017 3.5 1c1.423.017 2.67-.358 3.5-1s2.077-1.017 3.5-1c1.423-.017 2.67.358 3.5 1M8 3a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2m4-4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2"/><path d="M3 10h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M16.746 16.726a3 3 0 1 0 .252-5.555"/></g></symbol><symbol id="i-gas-station" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12"/><path d="M18 7v1a1 1 0 0 0 1 1h1M4 11h10"/></g></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4m-4 4a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"/></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7H9l2-7H7l-2 2H2l2-4l-2-4h3l2 2h4L9 3h3z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-4 5v.01"/><path d="M3 13a20 20 0 0 0 18 0"/></g></symbol><symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></symbol><symbol id="i-bed" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0m17 8v-3H2m0-6v9m10-3h10v-2a3 3 0 0 0-3-3h-7z"/></symbol><symbol id="i-bus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0m12 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 17H2V6a1 1 0 0 1 1-1h14a5 7 0 0 1 5 7v5h-2m-4 0H8"/><path d="m16 5l1.5 7H22M2 10h15M7 5v5m5-5v5"/></g></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2l-2 2l-2-2l-2 2l-2-2zM9 7h6m-6 4h6m-2 4h2"/></symbol><symbol id="i-world-www" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19.5 7A9 9 0 0 0 12 3a8.99 8.99 0 0 0-7.484 4"/><path d="M11.5 3a17 17 0 0 0-1.826 4M12.5 3a17 17 0 0 1 1.828 4M19.5 17a9 9 0 0 1-7.5 4a8.99 8.99 0 0 1-7.484-4"/><path d="M11.5 21a17 17 0 0 1-1.826-4m2.826 4a17 17 0 0 0 1.828-4M2 10l1 4l1.5-4L6 14l1-4m10 0l1 4l1.5-4l1.5 4l1-4M9.5 10l1 4l1.5-4l1.5 4l1-4"/></g></symbol><symbol id="i-device-laptop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19h18M5 7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></symbol><symbol id="i-barbell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 12h1m3-4H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2m0-9v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1m3 5h6m0-5v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1m3 1h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2m4-4h-1"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13m9-13v13m9-13v13"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0m-3-5V7a4 4 0 1 1 8 0v4"/></g></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16zm9.5-13.5l4 4"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></symbol></svg>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../../public/imgs/logo.webp" alt="" width="40" height="40">Zherani</a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#workspaces">Workspaces</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#screenshots">Screenshots</a></li><li><a href="#price">Price</a></li><li><a href="#faq">Questions</a></li>
+    </ul></nav>
+    <a class="btn small" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg><span><span class="long">Get it on </span>Google Play<span class="sr"> (opens in a new tab)</span></span></a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="pitch">
+      <h1 id="h1">You log it. They see it.</h1>
+      <p>Zherani is the money manager you share with your partner, family or roommates.<span class="wide-only"> Try it: you're Ryan. Add an expense and watch Olivia's phone.</span></p>
+      <div class="ctas"><a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg><span><span class="get">Get it on </span>Google Play<span class="sr"> (opens in a new tab)</span></span></a>
+<a class="btn alt" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-world"/></svg><span>Open in browser<span class="sr"> (opens in a new tab)</span></span></a></div>
+      <p class="fine">Free to start. On iPhone, open it in the browser.</p>
+    </div>
+    <div class="demo" role="group" aria-labelledby="demo-h">
+      <h2 class="sr" id="demo-h">Working demo with made-up numbers</h2>
+      <div class="phones">
+        <div class="phonewrap ryan">
+          <h3 class="who">Your phone <small>you're Ryan, add an expense</small></h3>
+          <div class="phone dev" id="ryan"><div class="screen">
+            <div class="sbar" aria-hidden="true"></div>
+            <p class="title">Input entries</p>
+            <form id="demo">
+              <p class="chips"><span class="sr">Workspace and account: </span><span class="chip">Mitchell Household</span> <span class="chip">Joint Checking</span></p>
+              <fieldset><legend>Category</legend><div class="pills"><label class="pill"><input type="radio" name="cat" value="groceries"><span><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg>Groceries</span></label><label class="pill"><input type="radio" name="cat" value="dining" checked><span><svg class="i" aria-hidden="true"><use href="#i-tools-kitchen-2"/></svg>Dining Out</span></label><label class="pill"><input type="radio" name="cat" value="coffee"><span><svg class="i" aria-hidden="true"><use href="#i-coffee"/></svg>Coffee</span></label><label class="pill"><input type="radio" name="cat" value="gas"><span><svg class="i" aria-hidden="true"><use href="#i-gas-station"/></svg>Gas</span></label></div></fieldset>
+              <fieldset><legend>Quick amount</legend><div class="pills amts"><label class="pill"><input type="radio" name="amt" value="800"><span>$8</span></label><label class="pill"><input type="radio" name="amt" value="2500" checked><span>$25</span></label><label class="pill"><input type="radio" name="amt" value="6000"><span>$60</span></label><label class="pill"><input type="radio" name="amt" value="12000"><span>$120</span></label></div></fieldset>
+              <div class="left" id="left"><p><span id="l-name">Dining Out budget</span><span class="state num" id="l-state">$32.00 left</span></p><span class="bar" aria-hidden="true"><span id="l-bar" style="width:90.9%"></span></span><p class="num" id="l-sum">$318.00 / $350.00</p></div>
+              <button class="save js-only" type="submit" id="save">Save $25.00 expense</button>
+            </form>
+          </div></div>
+        </div>
+        <div class="phonewrap olivia">
+          <h3 class="who">Olivia's phone <small>updates as you save</small></h3>
+          <div class="phone dev"><div class="screen">
+            <div class="sbar" aria-hidden="true"></div>
+            <p class="title hide-s">Latest entries</p>
+            <ul class="feed" id="feed" aria-label="Latest entries on Olivia's phone">
+              <li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-tools-kitchen-2"/></svg></span><span><b>Dining Out</b><small>Added by Ryan<br>Yesterday, 19:10</small></span><span class="num out">$24.00</span></li>
+              <li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-coffee"/></svg></span><span><b>Coffee</b><small>Added by Olivia<br>Yesterday, 09:05</small></span><span class="num out">$4.50</span></li>
+              <li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg></span><span><b>Groceries</b><small>Added by Olivia<br>Two days ago, 18:47</small></span><span class="num out">$62.30</span></li>
+            </ul>
+            <p class="lab hide-s">Budgets this month</p>
+            <ul class="budgets" id="budgets" aria-label="Budgets on Olivia's phone"><li data-b="groceries"><span class="bn"><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg>Groceries</span><span class="bv num">$512.40 / $800.00</span><span class="bar" aria-hidden="true"><span style="width:64.0%"></span></span></li><li data-b="dining" class=latest><span class="bn"><svg class="i" aria-hidden="true"><use href="#i-tools-kitchen-2"/></svg>Dining Out</span><span class="bv num">$318.00 / $350.00</span><span class="bar" aria-hidden="true"><span style="width:90.9%"></span></span></li><li data-b="coffee"><span class="bn"><svg class="i" aria-hidden="true"><use href="#i-coffee"/></svg>Coffee</span><span class="bv num">$41.50 / $60.00</span><span class="bar" aria-hidden="true"><span style="width:69.2%"></span></span></li><li data-b="gas"><span class="bn"><svg class="i" aria-hidden="true"><use href="#i-gas-station"/></svg>Gas</span><span class="bv num">$96.00 / $160.00</span><span class="bar" aria-hidden="true"><span style="width:60.0%"></span></span></li></ul>
+          </div></div>
+        </div>
+      </div>
+      <div class="result"><div><p id="status" class="js-only" role="status">Save an expense, or see what happens at the limit.</p><small>This is a demo. The people and numbers are made up.</small><noscript><p>Saving needs JavaScript. This is how both phones look after Ryan logs dinner.</p></noscript></div><div class="demo-acts js-only"><button class="btn alt" type="button" id="tryover">Try going over budget</button><button class="again" type="button" id="reset"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Start over</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="workspaces" aria-labelledby="ws-h">
+  <div class="wrap">
+    <h2 id="ws-h">Switch the workspace, switch the money</h2>
+    <p class="lead">A workspace has its own accounts, categories, currency and people. Move between them in a tap. Here are four to flip through.</p>
+    <div class="switch">
+      <div role="tablist" aria-label="Example workspaces" class="js-only" id="tabs"><button type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="true" tabindex="0"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span><span class="tt"><b>Mitchell Household</b><small>Couples, families, roommates</small></span><span class="tc"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></button><button type="button" role="tab" id="t-trip" aria-controls="p-trip" aria-selected="false" tabindex="-1"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="tt"><b>Lisbon trip</b><small>Friends, holidays, events</small></span><span class="tc"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></button><button type="button" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="false" tabindex="-1"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-briefcase"/></svg></span><span class="tt"><b>Business</b><small>Freelancers</small></span><span class="tc"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></button><button type="button" role="tab" id="t-me" aria-controls="p-me" aria-selected="false" tabindex="-1"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="tt"><b>Just me</b><small>On your own</small></span><span class="tc"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></button></div>
+      <div class="panels"><div class="panel" id="p-home" aria-labelledby="h-home">
+<div class="ptext"><h3 id="h-home">One household, everybody in it</h3><p>Share one budget with your partner and see who spent what as it happens. Give the whole family one place to check where the month stands. Or log rent, utilities and groceries with your roommates, so everyone can see what the place costs to run.</p></div>
+<div class="app wsapp">
+<div class="wshead"><b>Mitchell Household</b><span>US dollars</span></div>
+<ul class="members" aria-label="Members"><li><span class="av" aria-hidden="true">OM</span>Olivia</li><li><span class="av r" aria-hidden="true">RM</span>Ryan</li></ul>
+<ul class="accs" aria-label="Accounts"><li>Joint Checking</li><li>Savings</li><li>Credit Card</li><li>Cash</li></ul>
+<ul class="ents" aria-label="Latest entries"><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span><span class="en"><b>Rent</b><small>Added by Ryan</small></span><span class="num out">$1,450.00</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg></span><span class="en"><b>Groceries</b><small>Added by Olivia</small></span><span class="num out">$62.30</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-tools-kitchen-2"/></svg></span><span class="en"><b>Dining Out</b><small>Added by Ryan</small></span><span class="num out">$24.00</span></li></ul>
+<p class="total"><span>Spent this week</span><b class="num">$1,536.30</b></p></div></div><div class="panel" id="p-trip" aria-labelledby="h-trip">
+<div class="ptext"><h3 id="h-trip">A trip with its own pot and its own currency</h3><p>Give a trip or an event its own workspace, invite whoever is coming and log shared costs as you go. No spreadsheet afterwards. Every currency works, so this one runs in euros. A group this size needs Premium.</p></div>
+<div class="app wsapp">
+<div class="wshead"><b>Lisbon trip</b><span>Euros</span></div>
+<ul class="members" aria-label="Members"><li><span class="av" aria-hidden="true">OM</span>Olivia</li><li><span class="av r" aria-hidden="true">RM</span>Ryan</li><li><span class="av" aria-hidden="true">ML</span>Mia</li><li><span class="av" aria-hidden="true">TB</span>Theo</li></ul>
+<ul class="accs" aria-label="Accounts"><li>Travel card</li><li>Cash</li></ul>
+<ul class="ents" aria-label="Latest entries"><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-bed"/></svg></span><span class="en"><b>Apartment</b><small>Added by Mia</small></span><span class="num out">€412.00</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-tools-kitchen-2"/></svg></span><span class="en"><b>Dinner</b><small>Added by Olivia</small></span><span class="num out">€46.50</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-bus"/></svg></span><span class="en"><b>Tram tickets</b><small>Added by Theo</small></span><span class="num out">€12.80</span></li></ul>
+<p class="total"><span>Spent so far</span><b class="num">€471.30</b></p></div></div><div class="panel" id="p-biz" aria-labelledby="h-biz">
+<div class="ptext"><h3 id="h-biz">Work money that never meets the groceries</h3><p>Keep freelance income and personal spending in separate workspaces, each with its own accounts, categories and members. Household spending never mixes with business income.</p></div>
+<div class="app wsapp">
+<div class="wshead"><b>Business</b><span>US dollars</span></div>
+<ul class="members" aria-label="Members"><li><span class="av r" aria-hidden="true">RM</span>Ryan</li></ul>
+<ul class="accs" aria-label="Accounts"><li>Business account</li><li>Credit Card</li></ul>
+<ul class="ents" aria-label="Latest entries"><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="en"><b>Client invoice</b><small>Added by Ryan</small></span><span class="num in">+$1,200.00</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-world-www"/></svg></span><span class="en"><b>Domain renewal</b><small>Added by Ryan</small></span><span class="num out">$14.00</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-device-laptop"/></svg></span><span class="en"><b>Software</b><small>Added by Ryan</small></span><span class="num out">$24.00</span></li></ul>
+<p class="total"><span>Net this month</span><b class="num">+$1,162.00</b></p></div></div><div class="panel" id="p-me" aria-labelledby="h-me">
+<div class="ptext"><h3 id="h-me">It works with one person too</h3><p>No partner required. Track your own spending, set a limit for each category and get the warning before an expense takes you over, while the money is still there. Invite someone later, or never.</p></div>
+<div class="app wsapp">
+<div class="wshead"><b>Just me</b><span>US dollars</span></div>
+<ul class="members" aria-label="Members"><li><span class="av r" aria-hidden="true">RM</span>Ryan</li></ul>
+<ul class="accs" aria-label="Accounts"><li>Checking</li><li>Cash</li></ul>
+<ul class="ents" aria-label="Latest entries"><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-barbell"/></svg></span><span class="en"><b>Gym</b><small>Added by Ryan</small></span><span class="num out">$29.00</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="en"><b>Books</b><small>Added by Ryan</small></span><span class="num out">$18.50</span></li><li><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-coffee"/></svg></span><span class="en"><b>Coffee</b><small>Added by Ryan</small></span><span class="num out">$3.80</span></li></ul>
+<p class="total"><span>Spent this week</span><b class="num">$51.30</b></p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="logsec" id="activity" aria-labelledby="log-h">
+  <div class="wrap">
+    <div>
+      <h2 id="log-h">Who changed the rent?</h2>
+      <p class="lead">Every change in a workspace is logged with who made it and when. Filter by member and the answer is right there, without having to ask.</p>
+      <fieldset class="filter js-only" id="filter"><legend>Show changes by</legend><div class="pills">
+        <label class="pill"><input type="radio" name="who" value="all" checked><span>Everyone</span></label><label class="pill"><input type="radio" name="who" value="o"><span>Olivia</span></label><label class="pill"><input type="radio" name="who" value="r"><span>Ryan</span></label></div></fieldset>
+      <p class="count js-only" id="count" role="status">Showing all 5 changes.</p>
+      <p class="private"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Only the people you invite can see a workspace. <a href="#privacy">How your data is handled</a></span></p>
+    </div>
+    <div class="app log" id="log"><p class="loghead">Activity log</p><div class="day" id="today" hidden><h3>Today, from your demo</h3><ul></ul></div><div class="day"><h3>Yesterday</h3><ul><li data-who="r"><span class="li"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span><b>Ryan</b> added an expense<span class="ld">$24.00 in Dining Out, from Credit Card</span></span><time>19:10</time></li><li data-who="o"><span class="li"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span><b>Olivia</b> added an expense<span class="ld">$4.50 in Coffee, from Cash</span></span><time>09:05</time></li></ul></div><div class="day"><h3>Two days ago</h3><ul><li data-who="o"><span class="li"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></span><span><b>Olivia</b> edited an expense<span class="ld">Rent, amount changed from $1,400.00 to $1,450.00</span></span><time>20:32</time></li><li data-who="o"><span class="li"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span><b>Olivia</b> added an expense<span class="ld">$62.30 in Groceries, from Joint Checking</span></span><time>18:47</time></li><li data-who="r"><span class="li"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><span><b>Ryan</b> added income<span class="ld">$1,285.60 in Salary, to Joint Checking</span></span><time>08:00</time></li></ul></div></div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews" aria-labelledby="rv-h">
+  <div class="wrap">
+    <h2 id="rv-h">What launch reviewers said</h2>
+    <div class="rv">
+      <div class="big"><figure><blockquote><p>“Shared money is such an awkward thing to track. … Having one place where you can both just see what's been spent takes the guesswork out of it.”</p></blockquote><figcaption><b>Elliot Ma</b>, Launch reviewer</figcaption></figure><p class="more"><a href="https://www.producthunt.com/products/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">Read reviews on Product Hunt<span class="sr"> (opens in a new tab)</span></a><a href="https://fazier.com/launches/zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">See Zherani on Fazier<span class="sr"> (opens in a new tab)</span></a></p></div>
+      <div class="rest">
+        <figure><blockquote><p>“Framing this around shared workspaces rather than personal finance is the right wedge, since that's the case existing budgeting apps handle worst.”</p></blockquote><figcaption><b>Roberto Brogi</b>, Launch reviewer</figcaption></figure>
+        <figure><blockquote><p>“The real problem Zherani solves is visibility and trust in shared finances.&nbsp;…”</p></blockquote><figcaption><b>Gal Dayan</b>, Launch reviewer</figcaption></figure>
+        <figure><blockquote><p>“The shared workspaces concept is genuinely useful, especially for couples and families who constantly argue over whose turn it is to track the shared credit card bill.&nbsp;…”</p></blockquote><figcaption><b>Hafize</b>, Launch reviewer</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="steps" id="how-it-works" aria-labelledby="how-h">
+  <div class="wrap">
+    <div>
+      <h2 id="how-h">Three steps to a shared budget</h2>
+      <ol>
+        <li><h3>Create a workspace</h3><p>Set one up for your household, a trip or your business, with its own accounts, categories and currency.</p></li>
+        <li><h3>Invite your people</h3><p>Send an email or a link. Everyone who joins shows up in the member list, and the workspace owner controls who can join.</p></li>
+        <li><h3>Log and stay on budget</h3><p>Record expenses and income in seconds, and give each category a monthly limit. You see live progress, how much is left or over, and a warning before you save past the limit.</p></li>
+      </ol>
+    </div>
+    <div class="crop"><div class="phone shot "><img src="../../public/imgs/screens/share.webp" alt="Share Workspace screen: invite by email or get a link, with the member list below" width="600" height="1209" loading="lazy" decoding="async"></div></div>
+  </div>
+</section>
+
+<section class="month" id="screenshots" aria-labelledby="mo-h">
+  <div class="wrap">
+    <h2 id="mo-h">Then let the month add itself up</h2>
+    <p class="lead">No demo from here on, just screenshots of the app.</p>
+    <div class="cols">
+      <div class="tile wide"><div><h3>Know where it went</h3><p>See what came in, what went out and how it compares with last month, then spending by category and budget against actual. Premium goes deeper, with trends, pace and savings ideas.</p></div><div class="phone shot "><img src="../../public/imgs/screens/insights.webp" alt="Monthly insights: income, expenses, net and a 13 percent savings rate for October" width="600" height="1209" loading="lazy" decoding="async"></div></div>
+      <div class="tile wide"><div><h3>The month on one calendar</h3><p>Every transaction sits on its day, with a total for each one. Go back through any month day by day.</p></div><div class="phone shot "><img src="../../public/imgs/screens/history.webp" alt="History calendar: total balance, the month at a glance and a total for each day" width="600" height="1209" loading="lazy" decoding="async"></div></div>
+    </div>
+    <ul class="strip" id="strip" tabindex="0" role="list" aria-label="More screenshots"><li><figure><img src="../../public/imgs/screenshots/balances.webp" alt="Account Balances screen listing Joint Checking, Savings, Credit Card and Cash under one total" width="720" height="1280" loading="lazy" decoding="async"><figcaption><h3>All balances in one place</h3><p>Every account side by side with the grand total on top, and transfers between them.</p></figcaption></figure></li><li><figure><img src="../../public/imgs/screenshots/account-history.webp" alt="Joint Checking ledger with the balance shown after every salary and transfer" width="720" height="1280" loading="lazy" decoding="async"><figcaption><h3>A ledger for every account</h3><p>The running balance after each transaction, grouped by day.</p></figcaption></figure></li><li><figure><img src="../../public/imgs/screenshots/search.webp" alt="Search results for October expenses with the total amount on top" width="720" height="1280" loading="lazy" decoding="async"><figcaption><h3>Find any transaction</h3><p>Filter by category, account, member and date.</p></figcaption></figure></li><li><figure><img src="../../public/imgs/screenshots/recurring.webp" alt="Recurring phone, car loan and insurance bills, each with its next run date" width="720" height="1280" loading="lazy" decoding="async"><figcaption><h3>Bills that log themselves</h3><p>Salary, rent and subscriptions recorded on schedule. Premium makes these unlimited.</p></figcaption></figure></li></ul>
+  </div>
+</section>
+
+<section id="price" aria-labelledby="pr-h">
+  <div class="wrap">
+    <h2 id="pr-h">Free to start, Premium for more room</h2>
+    <p class="lead">Both plans have shared workspaces, budgets, the over-budget warning and the activity log, on Android and the web, in any currency.</p>
+    <table role="table" class="plan">
+      <caption class="sr">What the Free and Premium plans include</caption>
+      <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Free</th><th role="columnheader" scope="col">Premium</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row">People in a workspace</th><td role="cell">2</td><td role="cell">10</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Workspaces</th><td role="cell">2</td><td role="cell">20</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Accounts in each</th><td role="cell">4</td><td role="cell">50</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Transactions</th><td role="cell">Limited</td><td role="cell">Unlimited</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Recurring bills</th><td role="cell">3</td><td role="cell">Unlimited</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Automatic transactions</th><td role="cell">1</td><td role="cell">Unlimited</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Monthly insights</th><td role="cell">7</td><td role="cell">All 17, and the full yearly report</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Ads</th><td role="cell">Yes</td><td role="cell">None</td></tr>
+      </tbody>
+    </table>
+    <details class="which"><summary><h3>Which insights come with which plan?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p><b>Free:</b> month summary, category breakdown, top expenses, daily average, budget vs actual, bills this month and account summary.</p><p><b>Premium adds:</b> safe to spend, next month's bills, category trends, bills that changed, fixed vs flexible, spending heatmap, budget performance, spending pace, savings ideas and budget tune-up.</p></details>
+    <p class="note">Premium is a monthly or yearly subscription. You see the exact price before you subscribe, and it works on both Android and the web.</p>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap"><div><h2 id="faq-h">Questions, answered</h2></div><div><details><summary><h3>What is Zherani?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Zherani is a money manager built for sharing. You create a workspace, invite the people you share money with, and everyone tracks expenses, income and budgets in the same place. It works just as well on your own.</p></details><details><summary><h3>How much does it cost?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Zherani is free to use, with limits on transactions, members, workspaces, accounts and recurring transactions. Premium removes or raises those limits, removes ads and adds the deeper insights. You can pay monthly or yearly, and you'll see the exact price before you subscribe. Both plans are subscriptions; there's no one-time purchase.</p></details><details id=privacy><summary><h3>How is my data handled?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Your data stays private to you and the people you choose. Workspaces are isolated, you control sharing through invitations or links, data is encrypted in transit, and you can request that your data be deleted.</p></details><details><summary><h3>Where can I get Premium?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>On Android, subscribe in the app through Google Play, which shows the price in your local currency. On the web (including iPhone), subscribe at app.zherani.my.id with a secure checkout powered by Polar. Premium is tied to your account, so wherever you subscribe, it works on both Android and the web.</p></details><details><summary><h3>Is there an iPhone app?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Not yet. On iPhone, use the web version at app.zherani.my.id in Safari or any other browser. It's the same Zherani as the Android app.</p></details><details><summary><h3>How does sharing a workspace work?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Send an invite link or email from your workspace. Once someone joins, they see the workspace's expenses, budgets and accounts as they're added, including who added each one and when.</p></details><details><summary><h3>Can I keep personal and shared money separate?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>Yes. Give each its own workspace, for example one for personal spending, one for the household and one for freelance work. How many you can have depends on your plan. Each has its own accounts, categories and members.</p></details><details><summary><h3>What happens when I go over budget?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>If an expense would push a category over its budget, Zherani shows a warning and asks you to confirm before saving it. You can still save it, but you'll know before the money is gone, not after.</p></details><details><summary><h3>Which currencies are supported?</h3><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p>All of them. Zherani supports every currency in the world, so it works wherever you live or travel.</p></details></div></div>
+</section>
+
+<section class="final" id="download" aria-labelledby="dl-h">
+  <div aria-hidden="true"><div class="sun"></div><svg class="hill" viewBox="0 0 1000 320" preserveAspectRatio="none"><path d="M-10 330C160 300 260 170 430 130S720 10 1010 60V330Z"/></svg><div class="ground"></div></div>
+  <div class="wrap">
+    <div class="txt"><h2 id="dl-h">Now try it with your own numbers</h2><p>Free on Android and the web. Invite your people in a minute.</p><div class="ctas"><a class="btn" href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-brand-google-play"/></svg><span><span class="get">Get it on </span>Google Play<span class="sr"> (opens in a new tab)</span></span></a>
+<a class="btn alt" href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-world"/></svg><span>Open in browser<span class="sr"> (opens in a new tab)</span></span></a></div></div>
+    <div class="pair" aria-hidden="true"><div class="bigphone"><div class="screen"><div class="sbar"></div><p class="title">Latest entries</p><ul class="feed"><li class="new"><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-shopping-cart"/></svg></span><span><b>Groceries</b><small>Added by Struk</small></span></li></ul></div></div><svg focusable="false" class="struk p-together" viewBox="-20 -36 280 296" aria-hidden="true"><g class="mA"><g transform="translate(-20 67.2) scale(.72)"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g class="breathe"><g class="aL wv"><path d="M62 138q-26-4-26-36" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 166h36M146 166h10" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><path d="M89 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 112q8 -13 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo"><g class="mouth"><path d="M107 120h26q0 19-13 19t-13-19z" fill="#241a26"/><path d="M113 134q7-6 14 0q-3 5-7 5t-7-5z" fill="#ff7d6b"/></g></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="129.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="136.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="mB nota"><g transform="translate(96 72) scale(.7)"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g class="breathe"><g class="aR wv"><path d="M188 154q26-4 24-38" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g></g><g class="mo"><path d="M111 144q10 13 20 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="149.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="156.0" rx="6.5" ry="5" fill="#ff7d6b"/></g></g></g></g></g></g><g class="hold"><path d="M108 168q5 15 13 18" fill="none" stroke="var(--sk-ink-1)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 180q-5 8-13 6" fill="none" stroke="var(--sk-ink-2)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="heart"><path transform="translate(122 58) scale(0.6)" d="M0 16C-28-2-18-20-8-19C-3-19 0-14 0-11C0-14 3-19 8-19C18-20 28-2 0 16z" fill="#ff7d6b" /></g></svg></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="brand" href="#top"><img src="../../public/imgs/logo.webp" alt="" width="40" height="40" loading="lazy">Zherani</a><p class="copy">© Copyright 2026 Zherani. All rights reserved.</p></div>
+    <nav aria-labelledby="f1"><h2 id="f1">On this page</h2><ul><li><a href="#top">Try the demo</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#screenshots">Screenshots</a></li><li><a href="#faq">Questions</a></li></ul></nav>
+    <nav aria-labelledby="f2"><h2 id="f2">Get Zherani</h2><ul><li><a href="https://play.google.com/store/apps/details?id=com.airshade.zherani" target="_blank" rel="noopener noreferrer">Google Play<span class="sr"> (opens in a new tab)</span></a></li><li><a href="https://app.zherani.my.id" target="_blank" rel="noopener noreferrer">Open in browser<span class="sr"> (opens in a new tab)</span></a></li></ul></nav>
+    <nav aria-labelledby="f3"><h2 id="f3">Launched on</h2><ul><li><a href="https://fazier.com/launches/zherani.my.id" target="_blank" rel="noopener noreferrer">Zherani on Fazier<span class="sr"> (opens in a new tab)</span></a></li><li><a href="https://www.uneed.best/tool/zherani" target="_blank" rel="noopener noreferrer">Zherani on Uneed<span class="sr"> (opens in a new tab)</span></a></li><li><a href="https://www.launchpact.io/p/zherani" target="_blank" rel="noopener noreferrer">Listed on LaunchPact<span class="sr"> (opens in a new tab)</span></a></li><li><a href="https://www.producthunt.com/products/zherani-shared-money-manager/reviews/new?utm_source=badge-product_review&amp;utm_medium=badge&amp;utm_source=badge-zherani-shared-money-manager" target="_blank" rel="noopener noreferrer">Review us on Product Hunt<span class="sr"> (opens in a new tab)</span></a></li></ul></nav>
+  </div>
+</footer>
+
+<dialog id="exceed" aria-labelledby="x-h" aria-describedby="x-sub x-sum">
+  <div class="uhoh" aria-hidden="true"><svg focusable="false" class="struk p-worried" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><path d="M100 190V232M140 190V232" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#1e948a"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#1e948a"/></g><g class="lean"><g transform="rotate(-3 120 232)"><g class="breathe"><path d="M62 42q0-12 12-12h74l30 30v138l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12l-9.67 12l-9.67 -12z" fill="#fffaf2" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 30v20q0 10 10 10h20" fill="#7dd3c0" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 56h44M82 72h30" fill="none" stroke="#7dd3c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="127" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="154" cy="127" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="97" cy="112" r="7" fill="#241a26"/></g><g class="eye"><circle cx="143" cy="112" r="7" fill="#241a26"/></g></g></g><path d="M88 97q7-1 12-7M152 97q-7-1-12-7" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="mo"><path d="M112 134q8-8 16 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="120.0" cy="132.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="120.0" cy="139.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="wrA"><path d="M62 138q-16 34 20 34q18-1 34-12" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="wrB"><path d="M178 138q16 34-20 34q-18-1-34-12" fill="none" stroke="var(--sk-ink-1)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g><g class="sweat"><path d="M196 52q-12 17 0 23q12-6 0-23z" fill="#1e948a"/></g></svg><svg focusable="false" class="struk p-partnerOops nota" viewBox="-20 -36 280 296" aria-hidden="true"><g class="jump"><g class="legs"><path d="M100 196V232M140 196V232" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="shL"><path d="M106 240h-26q0-14 14-14h12z" fill="#e8604f"/></g><g class="shR"><path d="M134 240h26q0-14-14-14h-12z" fill="#e8604f"/></g><g class="lean"><g transform="rotate(4 121 232)"><g class="breathe"><g class="aL"><path d="M54 154q-20 8-18 34" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M54 108l40-42h80q14 0 14 14v124a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0a13.40 9 0 0 1 -26.80 0z" fill="#ffe3a3" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="fold"><path d="M94 66q12 30-6 40q-12 6-34 2z" fill="#f2b544" stroke="#241a26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M124 88h44" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 186h14M108 186h52" fill="none" stroke="#f2b544" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="87" cy="149" rx="8" ry="5" fill="#ff7d6b"/><ellipse cx="155" cy="149" rx="8" ry="5" fill="#ff7d6b"/><g class="gz"><g class="look"><g class="eye"><circle cx="98" cy="134" r="7" fill="#241a26"/></g><g class="eye"><circle cx="144" cy="134" r="7" fill="#241a26"/></g></g></g><path d="M89 119l13-6M153 119l-13-6" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="mo"><path d="M112 151q9-7 18 0" fill="none" stroke="#241a26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="yn" opacity="0"><ellipse cx="121.0" cy="149.0" rx="11" ry="14" fill="#241a26"/><ellipse cx="121.0" cy="156.0" rx="6.5" ry="5" fill="#ff7d6b"/></g><g class="aC"><path d="M188 156q14 32-10 26q-14-5-20-24" fill="none" stroke="var(--sk-ink-2)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g><g class="sweat"><path d="M216 62q-12 17 0 23q12-6 0-23z" fill="#1e948a"/></g></svg></div>
+  <div class="top"><h2 id="x-h">Uh-oh, over budget</h2><p id="x-sub"></p></div>
+  <div class="in2">
+    <div class="exceed"><p><span class="bn" id="x-cat"></span><span class="num" id="x-over"></span></p><div class="xbar" aria-hidden="true"><i class="s"></i><i class="a"></i><i class="m"></i></div><p id="x-sum"></p></div>
+    <form method="dialog" class="acts"><button class="no" value="no" autofocus>Cancel</button><button class="yes" value="yes">Save anyway</button></form>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // All money is in whole cents, so sums stay exact.
+  const CATS = {
+    groceries: { name: 'Groceries', icon:'shopping-cart', limit: 80000, start: 51240 },
+    dining: { name: 'Dining Out', icon:'tools-kitchen-2', limit: 35000, start: 31800 },
+    coffee: { name: 'Coffee', icon:'coffee', limit: 6000, start: 4150 },
+    gas: { name: 'Gas', icon:'gas-station', limit: 16000, start: 9600 }
+  };
+  // One phone in view instead of two (see the 40rem layout).
+  const narrow = () => getComputedStyle($('#left')).display === 'none';
+  const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const left = (spent, limit) => spent > limit ? `Over by ${usd(spent - limit)}` : `${usd(limit - spent)} left`;
+  const form = $('#demo'), dlg = $('#exceed'), feed = $('#feed'), status = $('#status');
+  const firstFeed = feed.innerHTML, hint = status.textContent;
+  let spent, pending, opener;
+
+  const pick = () => ({ key: form.elements.cat.value, amt: Number(form.elements.amt.value) });
+  function drawBar(el, s, limit) { el.style.width = Math.min(100, s / limit * 100) + '%'; }
+  function drawForm() {
+    const { key, amt } = pick(), c = CATS[key], s = spent[key];
+    $('#l-name').textContent = c.name + ' budget';
+    $('#l-state').textContent = left(s, c.limit);
+    $('#l-sum').textContent = `${usd(s)} / ${usd(c.limit)}`;
+    $('#left').classList.toggle('over', s > c.limit);
+    drawBar($('#l-bar'), s, c.limit);
+    $('#save').textContent = `Save ${usd(amt)} expense`;
+  }
+  function drawBudgets(latest) {
+    $$('#budgets li').forEach(li => {
+      const k = li.dataset.b, c = CATS[k], over = spent[k] > c.limit;
+      li.classList.toggle('latest', k === latest);
+      li.classList.toggle('over', over);
+      $('.bv', li).textContent = `${usd(spent[k])} / ${usd(c.limit)}`;
+      drawBar($('.bar span', li), spent[k], c.limit);
+      $('.bo', li)?.remove();
+      if (over) li.insertAdjacentHTML('beforeend', `<span class="bo">${left(spent[k], c.limit)}</span>`);
+    });
+  }
+  function commit({ key, amt }) {
+    const c = CATS[key], now = new Date();
+    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    spent[key] += amt;
+    $('.new', feed)?.classList.remove('new');
+    feed.insertAdjacentHTML('afterbegin', `<li class="new"><span class="ci">${icon(c.icon)}</span><span><b>${c.name}</b><small>Added by Ryan<br>Today, ${time}</small></span><span class="num out">${usd(amt)}</span></li>`);
+    while (feed.children.length > 3) feed.lastElementChild.remove();
+    $('#today ul').insertAdjacentHTML('afterbegin', `<li data-who="r"><span class="li">${icon('plus')}</span><span><b>Ryan</b> added an expense<span class="ld">${usd(amt)} in ${c.name}, from Joint Checking</span></span><time>${time}</time></li>`);
+    drawForm(); drawBudgets(key); filter(false);
+    if (narrow()) $('.olivia').scrollIntoView({ block: 'nearest' });
+    const d = spent[key] - c.limit;
+    status.textContent = `Olivia sees it: ${usd(amt)} for ${c.name}, added by Ryan at ${time}. ` + (d > 0 ? `That budget is now over by ${usd(d)}.` : `${usd(-d)} left in that budget.`);
+  }
+  function ask(p, from) {
+    opener = from;
+    const c = CATS[p.key], before = spent[p.key], after = before + p.amt, pct = v => v / after * 100 + '%';
+    pending = p;
+    $('#x-sub').textContent = `This pushes the ${c.name} budget over`;
+    $('#x-cat').innerHTML = icon(c.icon) + c.name;
+    $('#x-over').textContent = `Over ${usd(after - c.limit)}`;
+    $('#x-sum').textContent = `Makes ${usd(after)} of a ${usd(c.limit)} budget`;
+    $('.xbar .s').style.width = pct(before);
+    Object.assign($('.xbar .a').style, { left: pct(before), width: pct(p.amt) });
+    $('.xbar .m').style.left = `calc(${pct(c.limit)} - 1px)`;
+    dlg.returnValue = 'no';
+    dlg.showModal();
+    // On wide screens the question appears on Ryan's own phone.
+    const r = $('#ryan').getBoundingClientRect(), h = dlg.offsetHeight, w = dlg.offsetWidth, y = r.top + (r.height - h) / 2;
+    if (!narrow() && y > 0 && y + h < innerHeight) Object.assign(dlg.style, { margin: 0, left: r.left + (r.width - w) / 2 + 'px', top: y + 'px' });
+    else dlg.removeAttribute('style');
+  }
+  form.addEventListener('change', drawForm);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const p = pick();
+    spent[p.key] + p.amt > CATS[p.key].limit ? ask(p, $('#save')) : commit(p);
+  });
+  // Runs for Cancel, Save anyway and Esc. Focus goes back to the button that asked.
+  dlg.addEventListener('close', () => {
+    if (dlg.returnValue === 'yes') commit(pending);
+    else status.textContent = `Not saved. ${CATS[pending.key].name} stays at ${usd(spent[pending.key])}.`;
+    opener.focus({ preventScroll: true });
+  });
+  // Shortcut to the warning: the smallest quick amount that crosses the chosen limit, or Dining Out if none does.
+  $('#tryover').addEventListener('click', e => {
+    const amts = [...form.elements.amt].map(i => Number(i.value));
+    const over = k => amts.find(a => spent[k] + a > CATS[k].limit);
+    const key = [pick().key, 'dining', ...Object.keys(CATS)].find(over);
+    form.elements.cat.value = key; form.elements.amt.value = String(over(key));
+    drawForm(); ask(pick(), e.currentTarget);
+  });
+  addEventListener('resize', () => dlg.removeAttribute('style'));
+  function reset(say) {
+    spent = Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, c.start]));
+    form.reset(); feed.innerHTML = firstFeed; $('#today ul').innerHTML = '';
+    drawForm(); drawBudgets('dining'); filter(false);
+    status.textContent = say ? 'Demo reset. ' + hint : hint;
+  }
+
+  // Activity log filter
+  function filter(say) {
+    const who = $('[name=who]:checked').value, names = { all: '', o: ' by Olivia', r: ' by Ryan' };
+    let n = 0;
+    $$('#log .day').forEach(day => {
+      const items = $$('li', day);
+      items.forEach(li => { li.hidden = who !== 'all' && li.dataset.who !== who; if (!li.hidden) n++; });
+      day.hidden = items.every(li => li.hidden);
+    });
+    const text = `Showing ${who === 'all' ? 'all ' : ''}${n} changes${names[who]}.`;
+    if ($('#count').textContent !== text) { $('#count').setAttribute('aria-live', say ? 'polite' : 'off'); $('#count').textContent = text; }
+  }
+  $('#filter').addEventListener('change', () => filter(true));
+
+  // Workspace tabs
+  const tabs = $$('[role=tab]'), panels = $$('.panel');
+  function show(i, focus) {
+    tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
+    panels.forEach((p, n) => { p.hidden = n !== i; });
+    if (focus) tabs[i].focus();
+  }
+  panels.forEach((p, i) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); p.tabIndex = 0; });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(i));
+    t.addEventListener('keydown', e => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); show((to + tabs.length) % tabs.length, true); }
+    });
+  });
+
+  // The screenshot strip only needs a tab stop while it scrolls.
+  const strip = $('#strip'), fit = () => strip.scrollWidth > strip.clientWidth + 1 ? strip.tabIndex = 0 : strip.removeAttribute('tabindex');
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+
+  $('#reset').addEventListener('click', () => reset(true));
+  // On phones the header's install button waits until the hero's own buttons have scrolled away.
+  new IntersectionObserver(([e]) => $('header').classList.toggle('at-top', e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('.pitch .ctas'));
+
+  // A link straight to an answer opens it.
+  const openAnswer = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; };
+  addEventListener('hashchange', openAnswer); openAnswer();
+  $('.private a').addEventListener('click', () => { $('#privacy').open = true; });
+
+  show(0); reset(false);
+})();
+</script>
+</body>
+</html>

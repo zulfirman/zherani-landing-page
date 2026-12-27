@@ -9,12 +9,11 @@ Migrated from a static HTML/Tailwind site to **Qwik** for ultimate performance a
 
 ## Project Overview
 
-Zherani is a Shared Money Manager landing page. This version is built with Qwik and Tailwind CSS v4, featuring:
+Zherani is a Shared Money Manager landing page. This version is built with Qwik and plain CSS, in English and Indonesian, featuring:
 
 - **Instant Loading**: Powered by Qwik's resumability.
-- **Modern UI**: Tailwind CSS v4 for styling.
-- **Animations**: AOS (Animate On Scroll) integrated.
-- **Interactive**: Swiper for testimonials.
+- **Two languages**: English at `/`, Indonesian at `/id/` (see Languages).
+- **Styles**: plain CSS in `src/styles`, light and dark, WCAG 2.2 AA.
 - **SEO Ready**: Meta tags, JSON-LD, and robots.txt configured.
 
 Inside your project, you'll see the following directory structure:
@@ -34,6 +33,16 @@ Inside your project, you'll see the following directory structure:
 - `src/components`: Recommended directory for components.
 
 - `public`: Any static assets, like images, can be placed in the public directory. Please see the [Vite public directory](https://vitejs.dev/guide/assets.html#the-public-directory) for more info.
+
+## Languages
+
+Works like the app (`zherani/frontend`):
+
+- Texts are in `src/i18n/{en,id}/translation.json` as `ui.<namespace>.<KEY>`. Every text a visitor sees has a key in both files.
+- After adding a key, run `bun run generate:i18n-keys`, then use it as `t(UI_HERO.TITLE)`.
+- `bun run check:i18n` fails when a text is missing in one language or not used.
+- The language comes from `?lang=`, then the `lang` cookie, then the browser's language list, then English (`src/i18n/language.ts`). `/id/` is always Indonesian, with a "View in English" bar for visitors who read something else. `/` shows a "Lihat dalam Bahasa Indonesia" bar to English browsers in Indonesia (Vercel's `x-vercel-ip-country` header; the country never picks the language). The switch in the header sets the cookie and changes the page without a reload; a new page needs `<Fragment key={useLanguage()}>` around it for that.
+- App screens per language are in `public/imgs/app/{en,id}`. Each has three sizes: `name.webp` (1081 px wide), `name-800.webp` and `name-600.webp`. `/imgs` is cached forever, so give a changed image a new filename. `public/imgs/logo.png` is not used here, but the app's emails load it: keep it.
 
 ## Add Integrations and deployment
 
