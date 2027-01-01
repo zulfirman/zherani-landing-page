@@ -4,9 +4,6 @@ import { SITE_URL } from "~/components/ui/ui";
 import { currentLanguage, t } from "~/i18n/t";
 import { UI_META } from "~/types/i18n";
 
-/**
- * The RouterHead component is placed inside of the document `<head>` element.
- */
 export const RouterHead = component$(() => {
   const head = useDocumentHead();
   const loc = useLocation();

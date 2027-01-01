@@ -54,10 +54,8 @@ function browserLanguage(header?: string | null): Language | null {
 
 export const homeUrl = (lang: Language) => (lang === "id" ? "/id/" : "/");
 
-/** Both home pages have their own address, so search engines find each one. */
 export const isHome = (path: string) => path === "/" || /^\/id\/?$/.test(path);
 
-/** A plain link that switches the language, also without JavaScript. */
 export function languageHref(url: URL, lang: Language) {
   const params = new URLSearchParams(url.search);
   params.set("lang", lang);

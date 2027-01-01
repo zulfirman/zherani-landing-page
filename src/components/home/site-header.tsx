@@ -13,7 +13,6 @@ export const Brand = (props: { href: string; extra?: string }) => (
   </a>
 );
 
-/** The page's sections, for the header and the footer. */
 export const sectionLinks = () => [
   { href: "#month", label: t(UI_NAV.HOW_IT_WORKS) },
   { href: "#cast", label: t(UI_NAV.WHO_FOR) },

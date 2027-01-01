@@ -1,5 +1,3 @@
-// The drawings around the mascots. All of them are decoration.
-
 export const HeroLand = () => (
   <svg
     class="land"

@@ -15,10 +15,7 @@ interface Texts {
   cancelledText: string;
 }
 
-/**
- * The app's over-budget question: pick how the evening ends. The texts come in
- * as props, so the browser never loads the translation files.
- */
+/** The texts come in as props, so the browser never loads the translation files. */
 export const NearMiss = component$<{ texts: Texts }>(({ texts }) => {
   const choice = useSignal<"ask" | "save" | "cancel">("ask");
   const cancel = $(() => {

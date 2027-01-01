@@ -12,7 +12,6 @@ const texts: Partial<Record<Language, Texts>> = import.meta.env.SSR
   : {};
 let switchedTo: Language | undefined;
 
-/** The language of this request, or the one the visitor switched to. */
 export const currentLanguage = () =>
   switchedTo ?? normalizeSupportedLanguage(getLocale("en")) ?? "en";
 

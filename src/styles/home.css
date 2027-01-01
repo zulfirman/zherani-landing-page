@@ -50,7 +50,6 @@ html[data-switched] .langbar {
   }
 }
 
-/* header */
 .top {
   position: sticky;
   top: 0;
@@ -102,7 +101,6 @@ html[data-switched] .langbar {
   }
 }
 
-/* cover */
 .cover {
   position: relative;
   overflow: hidden;
@@ -210,7 +208,6 @@ html[data-switched] .langbar {
   }
 }
 
-/* page of panels */
 .wrap {
   max-width: 84rem;
   margin: auto;
@@ -295,7 +292,6 @@ h4 {
   overflow: hidden;
 }
 
-/* calendar leaf */
 .leaf {
   flex: none;
   width: 4.5rem;
@@ -320,7 +316,6 @@ h4 {
   padding: 0.4rem 0 0.55rem;
 }
 
-/* the month, as leaves on a string */
 .month {
   display: grid;
   gap: 1rem 3rem;
@@ -375,7 +370,6 @@ h4 {
   }
 }
 
-/* 30 Nov: moving in */
 .step {
   font: 600 1.5rem/1 var(--display);
   display: inline-grid;
@@ -482,7 +476,6 @@ h4 {
   }
 }
 
-/* 2 Dec: payday */
 .burst {
   --bg: var(--gold);
   display: grid;
@@ -523,7 +516,6 @@ h4 {
   }
 }
 
-/* 12 Dec: two places, two pots of money, a river between them */
 .trip {
   position: relative;
   overflow: hidden;
@@ -776,7 +768,6 @@ h4 {
   }
 }
 
-/* 21 Dec: bills */
 .bills {
   --bg: var(--blush);
   display: grid;
@@ -832,7 +823,6 @@ h4 {
   }
 }
 
-/* 26 Dec, morning: split screen */
 .split {
   --bg: var(--line);
   display: grid;
@@ -938,7 +928,6 @@ h4 {
   }
 }
 
-/* 26 Dec, evening: the near miss */
 .miss {
   --bg: var(--coral);
   display: grid;
@@ -1101,7 +1090,6 @@ h4 {
   }
 }
 
-/* the month so far */
 .end {
   --bg: var(--mint);
   --g: 6rem;
@@ -1227,7 +1215,6 @@ h4 {
   }
 }
 
-/* cast */
 .cast {
   display: grid;
   column-gap: clamp(2rem, 5vw, 5rem);
@@ -1260,7 +1247,6 @@ h4 {
   font-size: 1.0625rem;
 }
 
-/* price */
 .plans {
   display: grid;
   gap: 1.5rem clamp(2rem, 4vw, 4rem);
@@ -1363,7 +1349,6 @@ h4 {
   }
 }
 
-/* reviews */
 .voices {
   display: grid;
   gap: 1.5rem var(--gap);
@@ -1437,7 +1422,6 @@ h4 {
   min-height: 2.75rem;
 }
 
-/* faq */
 .faq details {
   border-bottom: 4px solid var(--text);
 }
@@ -1490,7 +1474,6 @@ h4 {
   }
 }
 
-/* 1 Jan */
 .nov {
   position: relative;
   overflow: hidden;
@@ -1658,7 +1641,6 @@ h4 {
     gap: 0.4rem;
   }
 }
-/* tight on phones */
 @media (max-width: 40rem) {
   .sec {
     padding-top: 2.1rem;
@@ -2070,7 +2052,6 @@ footer {
 /* Motion. Everything moves once, or with the scroll, and is off for reduced motion.
    html[data-switched]: the page was drawn again in another language, so no entrances. */
 @media (prefers-reduced-motion: no-preference) {
-  /* faq answers open and close smoothly where the browser can */
   .faq details {
     interpolate-size: allow-keywords;
   }
@@ -2092,7 +2073,6 @@ footer {
     transition: transform 0.2s ease-out;
   }
 
-  /* cover: the phone comes up, then the pair pop in */
   html:not([data-switched]) .cover .phone {
     animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
   }
@@ -2101,7 +2081,6 @@ footer {
     animation: pop 0.45s 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
   }
 
-  /* the over-budget bar fills up, then bumps past its limit */
   html:not([data-switched]) .meter i {
     transform-origin: 0 50%;
     animation: fill 0.6s ease-out both;
@@ -2123,7 +2102,6 @@ footer {
     animation-play-state: paused !important;
   }
 
-  /* light parallax: only the backgrounds of the cover and the trip */
   @supports (animation-timeline: view()) {
     .cover {
       view-timeline: --cover;

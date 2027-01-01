@@ -13,7 +13,7 @@
     "meta": {
       "HOME_TITLE": "Zherani: Catat Keuangan Berdua",
       "HOME_DESCRIPTION": "Zherani itu aplikasi buat catat keuangan bareng. Atur anggaran sama pasangan, keluarga, atau teman serumah. Tiap pengeluaran yang dicatat langsung kelihatan, dan kamu dikasih tahu sebelum anggaran lewat. Gratis di Android dan web.",
-      "HOME_KEYWORDS": "aplikasi catatan keuangan, catat keuangan berdua, catatan pengeluaran, anggaran keluarga, keuangan suami istri, atur uang bareng, aplikasi budgeting, pengingat tagihan",
+      "HOME_KEYWORDS": "aplikasi catatan keuangan, catat keuangan berdua, catatan pengeluaran, anggaran keluarga, keuangan suami istri, atur uang bareng, aplikasi anggaran, pengingat tagihan",
       "JOIN_TITLE": "Gabung ke {{workspaceName}} di Zherani",
       "JOIN_TITLE_UNNAMED": "Kamu diajak gabung ke workspace Zherani",
       "JOIN_DESCRIPTION": "{{workspaceOwnerName}} ngajak kamu gabung ke {{workspaceName}}. Ketuk buat buka Zherani, terus nyatet bareng.",
@@ -112,7 +112,7 @@
       "BUDGET_ALT": "Anggaran bulanan Desember 2026: terpakai 67%, sisa Rp 3.225.700 dari Rp 9.870.000. Anggaran Kontrakan dan Cicilan Motor sudah habis",
       "SOFAR_TITLE": "Sejauh ini lebih irit dari bulan lalu",
       "SOFAR_TEXT": "Ringkasan bulan membandingkan Desember sampai hari ini dengan tanggal yang sama bulan lalu. (Martabaknya belum dihitung.)",
-      "SOFAR_PLANS": "Di paket Gratis kamu juga bisa lihat pengeluaran per kategori, pengeluaran terbesar, dan anggaran dibanding pengeluaran aslinya. Premium nambah 10 analitik lagi.",
+      "SOFAR_PLANS": "Di paket Gratis kamu juga bisa lihat pengeluaran per kategori, pengeluaran terbesar, dan anggaran dibanding pengeluaran aslinya. Premium nambah 10 analisis lagi.",
       "SOFAR_ALT": "Ringkasan bulan: keluar Rp 229 rb lebih sedikit dari waktu yang sama bulan lalu, dengan pemasukan Rp 14 jt dan pengeluaran Rp 6,6 jt"
     },
     "cast": {
@@ -128,14 +128,14 @@
       "FRIENDS_TEXT": "Biaya liburan atau acara dicatat sambil jalan.",
       "SOLO": "Sendiri",
       "SOLO_TEXT": "Kamu juga dikasih tahu sebelum anggaran lewat.",
-      "FREELANCERS": "Freelancer",
+      "FREELANCERS": "Pekerja lepas",
       "FREELANCERS_TEXT": "Uang dari klien gak kecampur uang pribadi."
     },
     "reviews": {
       "TITLE": "Kata mereka waktu Zherani baru rilis",
       "ROLE": "Ulasan waktu rilis",
       "ELLIOT": "… Ada satu tempat buat kalian berdua lihat apa aja yang sudah dibelanjakan, jadi gak perlu nebak-nebak lagi.",
-      "ROBERTO": "Fokus ke workspace bersama, bukan keuangan pribadi, itu pilihan yang tepat, karena justru kebutuhan itu yang paling gak tertangani sama aplikasi budgeting yang ada.",
+      "ROBERTO": "Fokus ke workspace bersama, bukan keuangan pribadi, itu pilihan yang tepat, karena justru kebutuhan itu yang paling gak tertangani sama aplikasi anggaran yang ada.",
       "GAL": "Masalah yang sebenarnya diselesaikan Zherani itu soal keterbukaan dan rasa percaya waktu atur uang bareng. …",
       "HAFIZE": "Konsep workspace bersamanya memang berguna, apalagi buat pasangan dan keluarga yang terus ribut soal giliran siapa yang nyatet tagihan kartu kredit bersama. …",
       "PRODUCT_HUNT": "Baca ulasan di Product Hunt",
@@ -156,7 +156,7 @@
       "NO_LIMIT": "Tanpa batas",
       "BILLS": "Tagihan",
       "AUTOMATIC": "Transaksi otomatis",
-      "INSIGHTS": "Analitik",
+      "INSIGHTS": "Analisis",
       "ALL_INSIGHTS": "Semua ({{count}})",
       "ADS": "Iklan",
       "YES": "Ada",
@@ -165,7 +165,7 @@
     "faq": {
       "TITLE": "Tanya jawab",
       "COST_Q": "Harganya berapa?",
-      "COST_A": "Zherani bisa dipakai gratis, tapi jumlah transaksi, anggota, workspace, dompet, tagihan, dan transaksi otomatisnya dibatasi. Di Premium, batasnya lebih besar atau gak ada sama sekali, iklannya hilang, dan semua analitik kebuka. Bayarnya bulanan atau tahunan, dan harganya kelihatan sebelum kamu langganan. Gak ada pilihan sekali bayar.",
+      "COST_A": "Zherani bisa dipakai gratis, tapi jumlah transaksi, anggota, workspace, dompet, tagihan, dan transaksi otomatisnya dibatasi. Di Premium, batasnya lebih besar atau gak ada sama sekali, iklannya hilang, dan semua analisis kebuka. Bayarnya bulanan atau tahunan, dan harganya kelihatan sebelum kamu langganan. Gak ada pilihan sekali bayar.",
       "WHAT_Q": "Zherani itu apa?",
       "WHAT_A": "Aplikasi buat catat keuangan bareng. Kamu bikin workspace, ajak orang yang atur uang bareng kamu, terus semua nyatet pengeluaran, pemasukan, dan anggaran di tempat yang sama. Dipakai sendiri juga bisa.",
       "IPHONE_Q": "Ada aplikasi iPhone-nya?",
@@ -179,7 +179,7 @@
       "CURRENCY_Q": "Bisa pakai mata uang apa aja?",
       "CURRENCY_A": "Semua mata uang di dunia bisa, jadi tetap kepakai di mana pun kamu tinggal atau jalan-jalan.",
       "PREMIUM_Q": "Langganan Premium lewat mana?",
-      "PREMIUM_A": "Di Android, langganan lewat Google Play dari dalam aplikasi, dan harganya pakai mata uang kamu. Di web (termasuk iPhone), langganan di app.zherani.my.id, bayarnya lewat halaman checkout Polar yang aman. Premium ikut akun kamu, jadi langganan di mana pun tetap aktif di Android dan web.",
+      "PREMIUM_A": "Di Android, langganan lewat Google Play dari dalam aplikasi, dan harganya pakai mata uang kamu. Di web (termasuk iPhone), langganan di app.zherani.my.id, bayarnya di halaman pembayaran Polar yang aman. Premium ikut akun kamu, jadi langganan di mana pun tetap aktif di Android dan web.",
       "DATA_Q": "Gimana dengan data aku?",
       "DATA_A": "Tiap workspace terpisah, dan kamu yang tentukan siapa yang masuk lewat undangan atau link. Datanya dienkripsi waktu dikirim, dan kamu bisa minta datamu dihapus."
     },

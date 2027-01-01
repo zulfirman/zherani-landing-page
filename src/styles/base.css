@@ -204,7 +204,6 @@ a:hover {
   border: 3px solid var(--line);
 }
 
-/* mascots */
 .mas {
   flex: none;
   width: var(--m, 15rem);
@@ -252,7 +251,6 @@ a:hover {
   transform: scaleX(-1);
 }
 
-/* phone */
 .phone {
   flex: none;
   width: var(--w, 16.5rem);
@@ -310,7 +308,6 @@ a:hover {
   }
 }
 
-/* language switch */
 .lang {
   display: flex;
   gap: 0.25rem;
@@ -332,7 +329,6 @@ a:hover {
   border: 3px solid var(--line);
 }
 
-/* buttons press down */
 @media (prefers-reduced-motion: no-preference) {
   .btn {
     transition:

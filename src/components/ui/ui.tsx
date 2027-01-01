@@ -8,7 +8,6 @@ export const PLAY_URL =
   "https://play.google.com/store/apps/details?id=com.airshade.zherani";
 export const WEB_APP_URL = "https://app.zherani.my.id";
 
-/** A link that opens a new tab, and says so to screen readers. */
 export const OutLink = (props: {
   href: string;
   class?: string;
@@ -63,7 +62,6 @@ const SCREEN_HEIGHTS: Record<Screen, number> = {
   transactions: 1425,
 };
 
-/** The files of one screen: a small phone gets a small image. */
 export const screenFiles = (name: Screen) => {
   const path = `/imgs/app/${currentLanguage()}/${name}`;
   return {
@@ -73,7 +71,6 @@ export const screenFiles = (name: Screen) => {
   };
 };
 
-/** A real screen of the app, in the language of the page. */
 export const AppScreen = (props: {
   name: Screen;
   alt: string;

@@ -25,7 +25,6 @@ export function useLanguageProvider() {
  */
 export const useLanguage = () => useContext(LanguageContext).value;
 
-/** The part of the page being read, to put it back in the same place. */
 function readingPlace() {
   const blocks = [
     ...document.querySelectorAll<HTMLElement>("main section[id], main div[id]"),
@@ -53,7 +52,6 @@ function loadVisibleScreens(lang: Language) {
   return Promise.race([Promise.all(loads), limit]);
 }
 
-/** Changes the language without reloading the page. */
 export function useSwitchLanguage() {
   const language = useContext(LanguageContext);
   return $(async (lang: Language) => {
@@ -99,7 +97,6 @@ export function useSwitchLanguage() {
   });
 }
 
-/** Keeps the tab's title and description in the language of the page. */
 export function useHeadTexts(
   read: () => { title: string; description: string },
 ) {

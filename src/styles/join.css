@@ -180,7 +180,6 @@ h1 {
     margin-bottom: 8vh;
   }
 }
-/* short phones */
 @media (min-width: 20em) and (max-width: 40em) and (max-height: 36em) {
   h1 {
     font-size: 1.625rem;

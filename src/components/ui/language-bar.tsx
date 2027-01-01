@@ -18,7 +18,6 @@ const TEXTS = {
   },
 };
 
-/** Offers the page in another language, see offerLanguage for when. */
 export const LanguageBar = component$<{ lang: Language }>(({ lang }) => {
   const { label, ask, view, close } = TEXTS[lang];
   const closed = useSignal(false);

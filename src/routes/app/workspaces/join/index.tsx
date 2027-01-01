@@ -50,7 +50,6 @@ export const useWorkspaceInfo = routeLoader$(async ({ query }) => {
       return null;
     }
 
-    // API response format has the data in the 'content' field
     return data.content as WorkspaceInfo;
   } catch (e) {
     console.error("Failed to fetch workspace info", e);
@@ -63,7 +62,6 @@ export const useIsAndroid = routeLoader$(({ request }) =>
   /Android/i.test(request.headers.get("user-agent") ?? ""),
 );
 
-/** The tab's title and description, also used when the link is shared. */
 function headTexts(token: string | null, workspace: WorkspaceInfo | null) {
   const { workspaceName, workspaceOwnerName } = workspace ?? {};
   if (!token) {
